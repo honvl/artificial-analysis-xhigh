@@ -13,8 +13,8 @@ chart's level:
   on the max chart and is marked with a dagger.
 
 Every column wears its lab's own color, the one Artificial Analysis uses for that lab. Beside
-each column of a lab we know a subscription multiplier for there is a thin bar: what one full
-run of the index costs on that lab's subscription. It is a second measure, so it has its own
+each column we know a subscription multiplier for (the model's own, else its lab's; see
+``aa_costs``) there is a thin bar: what one full run of the index costs on that subscription. It is a second measure, so it has its own
 labelled axis on the right, and that axis is shared by all four charts so the effort levels
 can be compared. The chart is a white card like Artificial Analysis's, with thin columns that
 have a 4px rounded cap, the value on the cap, a solid hairline grid, and a legend. Because lab
@@ -42,7 +42,7 @@ from aa_common import (
     read_json,
     write_text,
 )
-from aa_costs import PLANS
+from aa_costs import MODEL_PLANS, PLANS, plan_for
 from aa_variants import initial_models, release_of
 
 LEADERBOARD_URL = "https://artificialanalysis.ai/leaderboards/models"
@@ -102,6 +102,7 @@ class Entry:
     color: str  # the lab's color, as a lowercase 6-digit hex
     score: float
     effort: str | None  # the setting this entry is at, None when Artificial Analysis labels none
+    release: str = ""  # the model it is a variant of, as Artificial Analysis slugs it
 
 
 @dataclass(frozen=True)
@@ -184,8 +185,9 @@ def families(models: list[dict], variants: list[dict]) -> dict[str, list[Entry]]
             color=clean_color(m.get("modelCreatorColor")),
             score=round(float(score), 1),
             effort=parse_label(m["name"]).effort,
+            release=release_of(m) or release_by_slug.get(slug) or slug,
         )
-        grouped.setdefault(release_of(m) or release_by_slug.get(slug) or slug, []).append(entry)
+        grouped.setdefault(entry.release, []).append(entry)
     return grouped
 
 
@@ -279,9 +281,10 @@ def usd(value: float) -> str:
 
 
 def subscription_cost(e: Entry, runs: dict[str, float]) -> Cost | None:
-    """What a full index run costs for ``e`` on its lab's plan, or None when we have no measured
-    multiplier for the lab or no cost for this variant. ``runs`` maps a slug to the API cost."""
-    plan = PLANS.get(e.lab)
+    """What a full index run costs for ``e`` on its plan, or None when we have no measured
+    multiplier for the model or its lab, or no cost for this variant. ``runs`` maps a slug to the
+    API cost."""
+    plan = plan_for(e.lab, e.release)
     api = runs.get(e.slug)
     if plan is None or api is None:
         return None
@@ -289,8 +292,8 @@ def subscription_cost(e: Entry, runs: dict[str, float]) -> Cost | None:
 
 
 def wanted_slugs(boards: dict[str, list[Entry]]) -> list[str]:
-    """The variants whose full-run cost the cost bars need: every column of a lab with a plan."""
-    return list(dict.fromkeys(e.slug for rows in boards.values() for e in rows if e.lab in PLANS))
+    """The variants whose full-run cost the cost bars need: every column with a plan."""
+    return list(dict.fromkeys(e.slug for rows in boards.values() for e in rows if plan_for(e.lab, e.release)))
 
 
 def cost_axis(boards: dict[str, list[Entry]], runs: dict[str, float]) -> tuple[int, int] | None:
@@ -636,6 +639,12 @@ def render_summary(
     runs = runs or {}
     views = " · ".join(f'<a href="{level_href(lv, "", "#info")}">{lv}</a>' for lv in LEVELS)
     plans = ", ".join(f"{lab}: {plan} {mult:g}x" for lab, (plan, mult) in PLANS.items())
+    shown = {e.release for rows in boards.values() for e in rows} | {e.release for p in (pairs or []) for e in (p.best, p.nxt)}
+    names = {e.release: short_name(e.name) for rows in boards.values() for e in rows}
+    names.update({e.release: short_name(e.name) for p in (pairs or []) for e in (p.best, p.nxt)})
+    per_model = ", ".join(
+        f"{names[r]}: {plan} {mult:g}x" for r, (plan, mult) in MODEL_PLANS.items() if r in shown
+    )
     sections = []
     for grade, rows in boards.items():
         cells = []
@@ -680,14 +689,18 @@ at the level appears at its highest setting below it, so a model that only has H
 xhigh and high charts. A model with no labelled effort setting could be anything up to max, so it
 appears only on the max chart, marked with a dagger. Columns use the color Artificial Analysis
 gives each lab. Data last changed {_esc(changed_at)}.</p>
-<p class="muted">The thin bar beside a column is what one full run of the index costs on that lab's
+<p class="muted">The thin bar beside a column is what one full run of the index costs on a
 subscription, read off the dollar axis on the right. That axis is shared by all four charts, so the
 bars show how cost falls as effort drops, and it is a different measure from the score, so it has
 its own scale. It is Artificial Analysis's cost for the run divided by how much more usage the plan
-gives than API list prices ({_esc(plans)}), as measured by
-<a href="https://x.com/PawelHuryn/status/2107780775558979757">Paweł Huryn</a>. Only labs with a
-measured multiplier get a bar. These are one person's estimates on one model per vendor, so treat
-the bars as rough. The table views give the exact figures.</p>
+gives than API list prices. Where there is a measured figure for the model itself it comes from
+<a href="https://mypriors.com/adamholter">Adam Holter's Priors</a>, which builds on
+<a href="https://github.com/Fei-Craft/real-api-pricing">Real API Pricing</a>'s measured plan
+allowances{f" ({_esc(per_model)})" if per_model else ""}. Otherwise it is the lab's figure as measured by
+<a href="https://x.com/PawelHuryn/status/2107780775558979757">Paweł Huryn</a> ({_esc(plans)}).
+Only models with a measured multiplier get a bar. The per-model figures assume a coding agent's
+token mix, mostly cache reads, and both are estimates, so treat the bars as rough. The table views
+give the exact figures and the plan each one uses.</p>
 <p class="muted">Charts for: {" · ".join(f'<a href="#{g}">{g}</a>' for g in boards)}{' · <a href="#step-down">best model one level down</a>' if pairs else ""}{' · <a href="#coding-agents">coding agents</a>' if coding_section else ""}.
 Links at: {views} · <a href="bookmark.html">bookmark</a></p>
 {chr(10).join(sections)}

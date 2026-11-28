@@ -189,6 +189,21 @@ class Plans(unittest.TestCase):
         self.assertEqual(costs.PLANS["SpaceXAI"], ("SuperGrok + X Premium+", 80.0))
         self.assertNotIn("Meta", costs.PLANS)  # Meta's multiplier was derived from allowances, not measured
 
+    def test_a_model_s_own_figure_wins_over_its_lab_s(self):
+        self.assertEqual(costs.plan_for("Anthropic", "claude-opus-5-5"), ("Claude Max 5x", 53.9))
+        self.assertEqual(costs.plan_for("Anthropic", "claude-fable-5-2"), ("Claude Ultra", 27.2))
+        self.assertEqual(costs.plan_for("Google", "gemini-4-neon"), ("Google AI Ultra 20x", 48.0))
+        self.assertEqual(costs.plan_for("Anthropic", "some-new-claude"), costs.PLANS["Anthropic"])  # lab fallback
+        self.assertIsNone(costs.plan_for("Google", "gemini-4-carbon"))  # Priors only assumes this one
+        self.assertEqual(costs.plan_for("OpenAI", "gpt-6-1-terra"), costs.PLANS["OpenAI"])  # only a third-party plan reading
+        self.assertIsNone(costs.plan_for("Meta", "muse-wonder"))
+
+    def test_model_plans_are_keyed_by_release_slug_and_plausible(self):
+        for release, (plan, mult) in costs.MODEL_PLANS.items():
+            self.assertRegex(release, r"^[a-z0-9]+(-[a-z0-9]+)*$")  # no dots: Artificial Analysis slugs
+            self.assertTrue(plan)
+            self.assertGreater(mult, 1)
+
 
 @unittest.skipUnless(os.environ.get("AA_LIVE"), "set AA_LIVE=1 to hit the real site")
 class Live(unittest.TestCase):

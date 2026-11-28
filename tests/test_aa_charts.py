@@ -542,6 +542,20 @@ class Output(unittest.TestCase):
             unpriced = next(e for e in state["grades"]["xhigh"] if e["lab"] == "Google")
             self.assertIsNone(unpriced["full_run_subscription"])
 
+    def test_a_model_with_its_own_figure_uses_it_and_is_credited(self):
+        e = ch.Entry("fab", "Claude Fable 5.2 (Max, Default Fallback)", "Claude Fable 5.2", "Anthropic", "#cc785c", 64.8,
+                     "max", "claude-fable-5-2")
+        g = ch.Entry("neon", "Gemini 4 Neon (Xhigh)", "Gemini 4 Neon", "Google", "#34a853", 61.5, "xhigh", "gemini-4-neon")
+        runs = {"fab": 2720.0, "neon": 4800.0}
+        self.assertEqual(ch.subscription_cost(e, runs), ch.Cost(2720.0, 100.0, "Claude Ultra"))
+        self.assertAlmostEqual(ch.subscription_cost(g, runs).sub, 100.0)  # Google gets a bar through its model
+        self.assertEqual(ch.wanted_slugs({"max": [e, g]}), ["fab", "neon"])
+        page = ch.render_summary({"max": [e, g]}, "T", runs)
+        self.assertIn("Adam Holter", page)
+        self.assertIn("Claude Fable 5.2: Claude Ultra 27.2x", page)
+        self.assertNotIn("Claude Opus 5.5: Claude Max 5x", page)  # only the models on the charts are listed
+        self.assertIn("Paweł Huryn", page)  # still credited for the lab fallback
+
     def test_no_runs_means_plain_charts(self):
         with tempfile.TemporaryDirectory() as tmp:
             out = Path(tmp)
