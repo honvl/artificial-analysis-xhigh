@@ -1,13 +1,13 @@
 #!/usr/bin/env python3
 """Build Artificial Analysis /models links at a fixed effort level (xhigh, high or medium).
 
-The site renders its default chart selection (27 models) server-side and lets you
+The site renders its default chart selection server-side and lets you
 override it with ``?models=slug1,slug2,...``. Every effort level of a model is its
 own slug (``claude-opus-5-5`` is Max, ``claude-opus-5-5-xhigh`` is Xhigh), so for a
 target level the swap is: take the default selection, and for each model labelled
 above that level substitute the sibling from the same release whose label is the
 target level. Models at or below the target, and models with no effort label, are
-left alone.
+left alone. The siblings come from each model's own page (see ``aa_variants``).
 
 Standard library only.
 """
@@ -17,17 +17,17 @@ import argparse
 import collections
 import html
 import json
-import re
 import sys
 import webbrowser
 from dataclasses import dataclass
-from datetime import datetime, timezone
+from datetime import date, datetime, timezone
 from pathlib import Path
 from urllib.parse import quote
 
 import aa_charts
 import aa_coding
 import aa_costs
+import aa_variants
 from aa_common import (
     LEVELS,
     ORDER,
@@ -49,12 +49,7 @@ from aa_common import (
 
 def default_models(payload: str) -> list[dict]:
     """The models the site charts by default, in the site's own order."""
-    key = '"initialModels":'
-    i = payload.find(key + "[")
-    if i == -1:
-        raise ParseError('"initialModels" not found in page data')
-    models, _ = json.JSONDecoder().raw_decode(payload, i + len(key))
-    chosen = [m for m in models if m.get("chartDefaultSelected")]
+    chosen = [m for m in aa_variants.initial_models(payload) if m.get("chartDefaultSelected")]
     if not chosen:
         raise ParseError("no models flagged chartDefaultSelected")
     for m in chosen:
@@ -63,21 +58,35 @@ def default_models(payload: str) -> list[dict]:
     return chosen
 
 
-def variant_index(payload: str) -> list[dict]:
-    """Every selectable model/variant, as ``{slug, name, releaseSlug}``."""
-    decoder = json.JSONDecoder()
-    best: list[dict] = []
-    for m in re.finditer(r'"models":(?=\[\{"slug":)', payload):
-        try:
-            arr, _ = decoder.raw_decode(payload, m.end())
-        except json.JSONDecodeError:
-            continue
-        if all(isinstance(a, dict) and {"slug", "name", "releaseSlug"} <= a.keys() for a in arr):
-            if len(arr) > len(best):
-                best = arr
-    if not best:
-        raise ParseError("model selector list (slug/name/releaseSlug) not found in page data")
-    return best
+def needed_releases(defaults: list[dict], levels: list[str]) -> dict[str, set[str]]:
+    """The models whose variant list a swap to any of ``levels`` needs: those with a default
+    variant above the lowest of the levels. Maps release -> the default variants' ids."""
+    lowest = min(ORDER.index(lv) for lv in levels)
+    needed: dict[str, set[str]] = {}
+    for m in defaults:
+        effort = parse_label(m["name"]).effort
+        release = aa_variants.release_of(m)
+        if effort and ORDER.index(effort) > lowest and release:
+            needed.setdefault(release, set()).update({m["id"]} if isinstance(m.get("id"), str) else set())
+    return needed
+
+
+def resolve_variants(
+    defaults: list[dict], levels: list[str], cache: dict[str, dict], today: date, fetcher=fetch
+) -> tuple[dict[str, dict], list[dict], list[str]]:
+    """Fetch what is missing from the variant cache for a swap to ``levels``.
+
+    Returns the new cache, every known variant as ``{slug, name, releaseSlug}`` (the defaults
+    included) and the problems met on the way. A model whose variants could not be read at all
+    is a parse error: leaving it at its default level would publish a wrong link.
+    """
+    needed = needed_releases(defaults, levels)
+    cache, problems = aa_variants.refresh(cache, needed, today, fetcher)
+    missing = [r for r in needed if r not in cache]
+    if missing:
+        raise ParseError(f"could not read the variants of {', '.join(missing)}: {'; '.join(problems)}")
+    own = [{"slug": m["slug"], "name": m["name"], "releaseSlug": aa_variants.release_of(m) or m["slug"]} for m in defaults]
+    return cache, aa_variants.index(cache) + own, problems
 
 
 # --- the swap ----------------------------------------------------------------
@@ -162,9 +171,11 @@ def select(defaults: list[dict], variants: list[dict], level: str = "xhigh", unm
     return Result(level, slugs, swapped, kept)
 
 
-def build(page: str, level: str = "xhigh", unmatched: str = "keep") -> Result:
-    payload = flight_payload(page)
-    return select(default_models(payload), variant_index(payload), level, unmatched)
+def build(page: str, level: str = "xhigh", unmatched: str = "keep", fetcher=fetch) -> Result:
+    """The link for ``level`` from a saved /models page; model pages are fetched with ``fetcher``."""
+    defaults = default_models(flight_payload(page))
+    _, variants, _ = resolve_variants(defaults, [level], {}, datetime.now(timezone.utc).date(), fetcher)
+    return select(defaults, variants, level, unmatched)
 
 
 # --- output ------------------------------------------------------------------
@@ -284,11 +295,16 @@ def main(argv: list[str] | None = None) -> int:
     ap.add_argument("--input", metavar="FILE", type=Path, help="parse a saved copy of the page instead of fetching")
     args = ap.parse_args(argv)
 
+    get = aa_variants.memo(fetch)
+    today = datetime.now(timezone.utc).date()
+    variants_path = args.write / "variants.json" if args.write else None
     try:
-        page = args.input.read_text(encoding="utf-8") if args.input else fetch()
-        payload = flight_payload(page)
-        defaults, variants = default_models(payload), variant_index(payload)
+        page = args.input.read_text(encoding="utf-8") if args.input else get(SOURCE)
+        defaults = default_models(flight_payload(page))
         wanted = list(dict.fromkeys([*LEVELS, args.level])) if args.write else [args.level]
+        vcache, variants, problems = resolve_variants(defaults, wanted, aa_variants.load(variants_path), today, get)
+        for problem in problems:
+            print(f"warning: variants: {problem} (using the cached list)", file=sys.stderr)
         results = {lv: select(defaults, variants, lv, args.unmatched) for lv in wanted}
     except (ParseError, OSError) as exc:
         print(f"error: {exc}", file=sys.stderr)
@@ -304,14 +320,21 @@ def main(argv: list[str] | None = None) -> int:
             print(f"{'updated' if changed else 'unchanged'}: {lv}", file=sys.stderr)
         # The charts come from a separate page, so a failure there must not hold back the links.
         try:
-            models = aa_charts.leaderboard_models(fetch(aa_charts.LEADERBOARD_URL))
+            models = aa_charts.leaderboard_models(get(aa_charts.LEADERBOARD_URL))
+            # The leaderboard has ids, not slugs. Pick the columns first, then read the slugs (and
+            # with them the costs) of just the models on the charts from their own pages.
+            vcache, problems = aa_variants.refresh(vcache, aa_charts.needed_releases(models, variants), today, get)
+            for problem in problems:
+                print(f"warning: variants: {problem}", file=sys.stderr)
+            variants = aa_variants.index(vcache) + variants
             boards = aa_charts.leaderboards(models, variants)
             pairs = aa_charts.step_down_pairs(models, variants)
             paired = [e.slug for p in pairs for e in (p.best, p.nxt)]  # need speed data, whatever the lab
             wanted = aa_charts.wanted_slugs({**boards, "pairs": [e for p in pairs for e in (p.best, p.nxt)]})
             costs_path = args.write / "costs.json"
+            release_by_slug = {v["slug"]: v["releaseSlug"] for v in variants}
             cache, problems = aa_costs.refresh(
-                aa_costs.load(costs_path), list(dict.fromkeys(wanted + paired)), datetime.now(timezone.utc).date()
+                aa_costs.load(costs_path), list(dict.fromkeys(wanted + paired)), today, release_by_slug, get
             )
             aa_costs.save(cache, costs_path)
             for problem in problems:
@@ -324,7 +347,7 @@ def main(argv: list[str] | None = None) -> int:
             coding_changed_at = None
             coding_section = None
             try:
-                all_coding = aa_coding.coding_agents(fetch(aa_coding.CODING_URL))
+                all_coding = aa_coding.coding_agents(get(aa_coding.CODING_URL))
                 picked = aa_coding.select_for_summary(all_coding)
                 coding_state = aa_coding.coding_state(picked)
                 old_charts = read_json(args.write / "charts.json") or {}
@@ -352,6 +375,7 @@ def main(argv: list[str] | None = None) -> int:
         except (ParseError, OSError) as exc:
             print(f"error: summary charts: {exc}", file=sys.stderr)
             status = 1
+        aa_variants.save(vcache, variants_path)
     print(results[args.level].url)
     if args.open:
         webbrowser.open(results[args.level].url)

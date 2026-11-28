@@ -703,13 +703,54 @@ class StepDown(unittest.TestCase):
             self.assertNotIn("step-down", (other / "summary.html").read_text())
 
 
+def id_model(m):
+    """The leaderboard's shape since November 2026: an id and a release instead of a slug."""
+    out = {k: v for k, v in m.items() if k not in ("slug", "_release")}
+    return {**out, "id": "id-" + m["slug"], "release": {"slug": m["_release"]}}
+
+
+class IdLeaderboard(unittest.TestCase):
+    MODELS = [id_model(m) for m in MODELS]
+    SLUGS = [{**v, "id": "id-" + v["slug"]} for v in VARIANTS]
+
+    def test_parsed_without_slugs(self):
+        self.assertEqual(len(ch.leaderboard_models(make_page(self.MODELS))), len(self.MODELS))
+
+    def test_grouped_by_release_and_slugs_filled_in_from_variants(self):
+        with_slugs = ch.leaderboards(self.MODELS, self.SLUGS, n=30)
+        legacy = ch.leaderboards(MODELS, VARIANTS, n=30)
+        self.assertEqual(with_slugs, legacy)
+
+    def test_an_unknown_slug_keeps_its_id(self):
+        board = ch.leaderboards(self.MODELS, [], grades=("xhigh",), n=30)["xhigh"]
+        self.assertTrue(all(e.slug.startswith("id-") for e in board))
+        self.assertEqual([e.name for e in board], [e.name for e in ch.leaderboards(MODELS, VARIANTS, grades=("xhigh",), n=30)["xhigh"]])
+
+    def test_needed_releases_cover_every_shown_model_with_all_its_ids(self):
+        needed = ch.needed_releases(self.MODELS, [])
+        boards = ch.leaderboards(self.MODELS, [])
+        shown = {e.slug for rows in boards.values() for e in rows}
+        release_of = {m["id"]: m["release"]["slug"] for m in self.MODELS}
+        self.assertTrue({release_of[s] for s in shown} <= set(needed))
+        self.assertEqual(needed["opus"], {m["id"] for m in self.MODELS if m["release"]["slug"] == "opus"})
+
+
 @unittest.skipUnless(os.environ.get("AA_LIVE"), "set AA_LIVE=1 to hit the real site")
 class Live(unittest.TestCase):
     def test_real_leaderboard(self):
-        from aa_xhigh import variant_index
+        from datetime import date
 
-        variants = variant_index(common.flight_payload(common.fetch()))
-        boards = ch.leaderboards(ch.leaderboard_models(common.fetch(ch.LEADERBOARD_URL)), variants)
+        import aa_variants
+
+        models = ch.leaderboard_models(common.fetch(ch.LEADERBOARD_URL))
+        cache, problems = aa_variants.refresh({}, ch.needed_releases(models, []), date.today())
+        self.assertEqual(problems, [])
+        boards = ch.leaderboards(models, aa_variants.index(cache))
+        self.assertFalse([e.slug for rows in boards.values() for e in rows if e.slug.count("-") == 4 and len(e.slug) == 36])
+        for grade in ch.GRADES:
+            self.assertGreater(len(boards[grade]), 3)
+            ET.fromstring(ch.render_svg(grade, boards[grade]))
+        self.assertNotIn(ch.NEUTRAL, {e.color for e in boards["max"]})  # the top labs all have real colors
         for grade in ch.GRADES:
             self.assertGreater(len(boards[grade]), 3)
             ET.fromstring(ch.render_svg(grade, boards[grade]))

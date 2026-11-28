@@ -20,7 +20,7 @@ def fresh(usd, fetched, **speed):
 
 
 def compare_page(models, chunk_size=97, speeds=None):
-    """A comparison page: a small summary list that mentions each slug, then the full records.
+    """A model page: a small summary list that mentions each slug, then the full records.
     ``speeds`` maps a slug to (time to first answer token, output speed, end-to-end time)."""
     summary = [{"slug": s, "name": s, "intelligenceIndex": 50} for s in models]
     records = []
@@ -41,18 +41,26 @@ def compare_page(models, chunk_size=97, speeds=None):
     return "<html>" + pushes + "</html>"
 
 
+# Which model (release) each test slug belongs to: a, b and c are one model, d and e another.
+RELEASES = {"a": "ab", "b": "ab", "c": "ab", "d": "de", "e": "de", "ghost": "ab", "z": "z"}
+
+
 class FakeSite:
-    """Serves comparison pages for known costs and records every request."""
+    """Serves model pages for known costs and records every request."""
 
     def __init__(self, known, fail=()):
         self.known, self.fail, self.urls = known, set(fail), []
 
     def __call__(self, url):
         self.urls.append(url)
-        a, b = url.removeprefix("https://artificialanalysis.ai/models/comparisons/").split("-vs-")
-        if a in self.fail or b in self.fail:
+        release = url.removeprefix("https://artificialanalysis.ai/models/")
+        if release in self.fail:
             raise OSError("site is down")
-        return compare_page({s: self.known.get(s, "missing") for s in dict.fromkeys((a, b))})
+        return compare_page({s: self.known.get(s, "missing") for s, r in RELEASES.items() if r == release and s != "ghost"})
+
+
+def refresh(cache, wanted, site):
+    return costs.refresh(cache, wanted, TODAY, RELEASES, site)
 
 
 class Parse(unittest.TestCase):
@@ -82,79 +90,73 @@ class Parse(unittest.TestCase):
 
 
 class Refresh(unittest.TestCase):
-    def test_only_stale_or_missing_slugs_are_fetched_two_per_request(self):
-        site = FakeSite({"a": 100.0, "b": 200.0, "c": 300.0, "d": 400.0})
+    def test_only_stale_or_missing_slugs_are_fetched_one_request_per_model(self):
+        site = FakeSite({"a": 100.0, "b": 200.0, "c": 300.0, "d": 400.0, "e": 500.0})
         cache = {"d": fresh(111.0, "2026-10-23")}
-        new, problems = costs.refresh(cache, ["a", "b", "c", "d"], TODAY, site)
+        new, problems = refresh(cache, ["a", "b", "c", "d", "e"], site)
         self.assertEqual(problems, [])
-        self.assertEqual(len(site.urls), 2)  # a+b, then c on its own with a partner
-        self.assertEqual({s: v["usd"] for s, v in new.items()}, {"a": 100.0, "b": 200.0, "c": 300.0, "d": 111.0})
+        self.assertEqual(site.urls, [costs.RELEASE_URL.format(release="ab"), costs.RELEASE_URL.format(release="de")])
+        self.assertEqual({s: v["usd"] for s, v in new.items()}, {"a": 100.0, "b": 200.0, "c": 300.0, "d": 111.0, "e": 500.0})
         self.assertEqual(new["a"]["fetched"], "2026-10-24")
         self.assertEqual(new["d"], fresh(111.0, "2026-10-23"))  # untouched, and its date is not bumped
-        requested = {s for u in site.urls for s in u.rsplit("/", 1)[1].split("-vs-")}
-        self.assertNotIn("d", requested)  # the fresh entry is never requested, not even as a partner
 
     def test_nothing_to_do_makes_no_requests(self):
         site = FakeSite({})
         cache = {"a": fresh(1.0, "2026-10-24")}
-        new, problems = costs.refresh(cache, ["a"], TODAY, site)
+        new, problems = refresh(cache, ["a"], site)
         self.assertEqual((new, problems, site.urls), (cache, [], []))
 
     def test_an_entry_from_before_the_speed_fields_is_fetched_again_once(self):
         site = FakeSite({"a": 5.0, "b": 6.0})
-        new, _ = costs.refresh({"a": {"usd": 1.0, "fetched": "2026-10-24"}}, ["a"], TODAY, site)
+        new, _ = refresh({"a": {"usd": 1.0, "fetched": "2026-10-24"}}, ["a"], site)
         self.assertEqual(len(site.urls), 1)
         self.assertEqual(set(new["a"]), set(costs.FIELDS) | {"fetched"})
-        costs.refresh(new, ["a"], TODAY, site)
+        refresh(new, ["a"], site)
         self.assertEqual(len(site.urls), 1)  # now complete, so not again
 
     def test_an_entry_is_stale_after_a_week(self):
         site = FakeSite({"a": 5.0, "b": 6.0})
         young = {"a": fresh(1.0, "2026-10-18")}  # 6 days
         old = {"b": fresh(1.0, "2026-10-17")}  # 7 days
-        costs.refresh(young, ["a"], TODAY, site)
+        refresh(young, ["a"], site)
         self.assertEqual(site.urls, [])
-        new, _ = costs.refresh(old, ["b"], TODAY, site)
+        new, _ = refresh(old, ["b"], site)
         self.assertEqual(len(site.urls), 1)
         self.assertEqual(new["b"]["usd"], 6.0)
 
-    def test_an_odd_one_out_is_paired_with_a_different_model(self):
-        site = FakeSite({"a": 1.0, "b": 2.0, "c": 3.0})
-        costs.refresh({}, ["a", "b", "c"], TODAY, site)
-        last = site.urls[-1].removeprefix(costs.COMPARE_URL.split("{a}")[0])
-        a, b = last.split("-vs-")
-        self.assertEqual(a, "c")
-        self.assertNotEqual(b, "c")
-        # alone, it has nobody to pair with and goes against itself
-        alone = FakeSite({"z": 9.0})
-        new, _ = costs.refresh({}, ["z"], TODAY, alone)
-        self.assertEqual(new["z"]["usd"], 9.0)
+    def test_a_slug_with_no_known_model_page_is_reported(self):
+        site = FakeSite({"a": 1.0})
+        new, problems = refresh({}, ["a", "stray"], site)
+        self.assertIn("a", new)
+        self.assertNotIn("stray", new)
+        self.assertEqual(problems, ["stray: no known model page"])
 
     def test_a_failed_request_keeps_the_old_value_and_reports_it(self):
-        site = FakeSite({"a": 1.0, "b": 2.0}, fail={"a"})
+        site = FakeSite({"a": 1.0, "b": 2.0, "d": 4.0}, fail={"ab"})
         old = {"a": {"usd": 42.0, "fetched": "2026-10-01"}}
-        new, problems = costs.refresh(old, ["a", "b"], TODAY, site)
+        new, problems = refresh(old, ["a", "b", "d"], site)
         self.assertEqual(new["a"], old["a"])
-        self.assertNotIn("b", new)  # b shared the failed request
+        self.assertNotIn("b", new)  # b is on the same failed page
+        self.assertEqual(new["d"]["usd"], 4.0)  # another model's page still works
         self.assertEqual(len(problems), 1)
         self.assertIn("site is down", problems[0])
 
     def test_a_slug_the_page_lacks_is_reported_not_stored(self):
-        site = FakeSite({"a": 1.0})  # "ghost" has no cost on its page
-        new, problems = costs.refresh({}, ["a", "ghost"], TODAY, site)
+        site = FakeSite({"a": 1.0})  # "ghost" is not on its page
+        new, problems = refresh({}, ["a", "ghost"], site)
         self.assertIn("a", new)
         self.assertNotIn("ghost", new)
         self.assertTrue(any("ghost" in p for p in problems))
 
     def test_duplicates_in_the_wanted_list_are_fetched_once(self):
         site = FakeSite({"a": 1.0, "b": 2.0})
-        costs.refresh({}, ["a", "b", "a", "b"], TODAY, site)
+        refresh({}, ["a", "b", "a", "b"], site)
         self.assertEqual(len(site.urls), 1)
 
     def test_the_original_cache_is_not_mutated(self):
         cache = {"a": {"usd": 1.0, "fetched": "2026-10-01"}}
         snapshot = json.loads(json.dumps(cache))
-        costs.refresh(cache, ["a"], TODAY, FakeSite({"a": 2.0}))
+        refresh(cache, ["a"], FakeSite({"a": 2.0}))
         self.assertEqual(cache, snapshot)
 
 
@@ -190,8 +192,9 @@ class Plans(unittest.TestCase):
 
 @unittest.skipUnless(os.environ.get("AA_LIVE"), "set AA_LIVE=1 to hit the real site")
 class Live(unittest.TestCase):
-    def test_real_comparison_page(self):
-        new, problems = costs.refresh({}, ["claude-opus-5-5-xhigh", "gpt-6-astra-xhigh"], TODAY)
+    def test_real_model_pages(self):
+        releases = {"claude-opus-5-5-xhigh": "claude-opus-5-5", "gpt-6-astra-xhigh": "gpt-6-astra"}
+        new, problems = costs.refresh({}, list(releases), TODAY, releases)
         self.assertEqual(problems, [])
         self.assertGreater(new["claude-opus-5-5-xhigh"]["usd"], 100)
 

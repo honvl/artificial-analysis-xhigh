@@ -120,16 +120,21 @@ A separate table on the [summary page](https://honvl.github.io/artificial-analys
 
 ## How it works
 
-The site picks its default 27 models server-side and accepts an override as
+The site picks its default models server-side and accepts an override as
 `/models?models=slug1,slug2,...`. Each effort level is its own slug
 (`claude-opus-5-5` is Max, `claude-opus-5-5-xhigh` is Xhigh).
 
 `aa_xhigh.py` fetches the page and reads the data the site embeds in it:
 
-1. The default selection (`chartDefaultSelected`), in the site's order.
-2. The full variant list, each entry with a `releaseSlug` and an effort label in its name.
-3. For every default model labelled above the target level, it finds the sibling with the same
-   `releaseSlug`, the same qualifier (e.g. "Default Fallback") and the target label, and
+1. The default selection (`chartDefaultSelected`), in the site's order, each with its release.
+2. The variant list of every default model labelled above the lowest published level. The
+   `/models` page stopped carrying the full variant list in November 2026, so `aa_variants.py`
+   reads it from each model's own page (`/models/<release>`, e.g. `/models/claude-opus-5-5`),
+   caches it in `docs/variants.json` and refreshes it once a day, or sooner when a variant it
+   needs is missing. A failed refresh falls back to the cache; a model with nothing cached is
+   an error, so a link is never published with a model silently left at Max.
+3. For every default model labelled above the target level, it finds the sibling from the same
+   release with the same qualifier (e.g. "Default Fallback") and the target label, and
    substitutes it. It never raises a model to a higher level.
 
 A model above the target with no sibling at it (for example GLM-5.3, which only has Max and Low
@@ -137,13 +142,16 @@ at the time of writing) stays as it is. Use `--unmatched drop` to remove such mo
 chart instead.
 
 The charts use a second page: the site's `/leaderboards/models`, which lists an Intelligence Index,
-the lab and the lab's color for each variant. `aa_charts.py` groups the variants of each model by
-release, applies the rules above to pick one per model for each chart, and draws the SVGs.
+the lab, the lab's color and the release for each variant (by id; it no longer carries slugs).
+`aa_charts.py` groups the variants of each model by release, applies the rules above to pick one
+per model for each chart, reads the slugs of the models it shows from their own pages (the same
+cache as above), and draws the SVGs.
 
-The cost bars need the cost of a full index run for each model variant, which only the comparison
-pages carry, two models per page. `aa_costs.py` fetches the variants it needs (every column of a
-lab with a plan multiplier), caches them in `docs/costs.json` and refreshes an entry once it is a
-week old, so most runs make no extra requests and a failed refresh keeps the old value.
+The cost bars need the cost of a full index run for each model variant, which each model's own
+page carries for all of its variants. `aa_costs.py` fetches the variants it needs (every column of
+a lab with a plan multiplier), one page per model, caches them in `docs/costs.json` and refreshes
+an entry once it is a week old, so most runs make no extra requests and a failed refresh keeps the
+old value. (It used to read the comparison pages, two models per page, but most of those now 404.)
 
 The coding table needs a third page: the site's `/agents/coding-agents`, which carries the Coding
 Agent Index, mean API cost per task and mean wall time per task for each harness. `aa_coding.py`
@@ -208,8 +216,8 @@ AA_LIVE=1 python3 -m unittest discover -s tests -k Live -v   # also hit the real
 ## When it breaks
 
 The scripts read data embedded in the site's pages, which is not a public API. If a page changes
-shape the script exits with an error (and checks that every slug it emits exists in the site's own
-model list) rather than publishing something wrong. The links and the charts come from different
+shape the script exits with an error (and every slug it emits comes from the site's own data)
+rather than publishing something wrong. The links and the charts come from different
 pages, so one failing does not hold back the other. The workflow run turns red, GitHub emails
 you, and `docs/` keeps the last good output.
 

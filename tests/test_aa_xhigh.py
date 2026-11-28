@@ -5,13 +5,17 @@ import os
 import sys
 import tempfile
 import unittest
-from datetime import datetime, timezone
+from datetime import date, datetime, timezone
 from pathlib import Path
+from unittest import mock
 
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 
 import aa_common as common  # noqa: E402
+import aa_variants  # noqa: E402
 import aa_xhigh as aa  # noqa: E402
+
+TODAY = date(2026, 11, 28)
 
 
 def variant(slug, name, release):
@@ -19,18 +23,49 @@ def variant(slug, name, release):
 
 
 def default(slug, name, release=None):
-    return {"slug": slug, "name": name, "chartDefaultSelected": True, "release": {"slug": release or slug}}
+    return {"id": "id-" + slug, "slug": slug, "name": name, "chartDefaultSelected": True, "release": {"slug": release or slug}}
 
 
-def make_page(defaults, variants, chunk_size=97):
-    """A page shaped like the real one: RSC text split into push([1,"..."]) chunks."""
-    flight = (
-        '28:["$","div",null,{"initialModels":' + json.dumps(defaults) + "}]\n"
-        '29:["$","x",null,{"models":' + json.dumps(variants) + "}]\n"
-    )
+def flight_page(models, chunk_size=97):
+    """A page shaped like the real ones: RSC text split into push([1,"..."]) chunks."""
+    flight = '28:["$","div",null,{"initialModels":' + json.dumps(models) + "}]\n"
     chunks = [flight[i : i + chunk_size] for i in range(0, len(flight), chunk_size)]
     pushes = "".join(f"<script>self.__next_f.push([1,{json.dumps(c)}])</script>" for c in chunks)
     return "<html><script>self.__next_f.push([0])</script>" + pushes + "</html>"
+
+
+def make_page(defaults, chunk_size=97):
+    """The /models page: only the default selection, as the site has served it since November 2026."""
+    return flight_page(defaults, chunk_size)
+
+
+def release_page(variants, release, extra=()):
+    """A model's own page: all of its variants, plus a few other models charted beside it."""
+    records = [
+        {"id": "id-" + v["slug"], "slug": v["slug"], "name": v["name"], "chartDefaultSelected": False,
+         "release": {"slug": v["releaseSlug"]}}
+        for v in variants
+        if v["releaseSlug"] == release
+    ]
+    return flight_page(records + list(extra))
+
+
+class FakeSite:
+    """Serves model pages for VARIANTS and records every request."""
+
+    def __init__(self, variants=None, fail=()):
+        self.variants = VARIANTS if variants is None else variants
+        self.fail, self.urls = set(fail), []
+
+    def __call__(self, url):
+        self.urls.append(url)
+        release = url.removeprefix("https://artificialanalysis.ai/models/")
+        if release in self.fail:
+            raise OSError("site is down")
+        return release_page(self.variants, release)
+
+    def releases(self):
+        return [u.rsplit("/", 1)[1] for u in self.urls]
 
 
 VARIANTS = [
@@ -70,20 +105,47 @@ class ParseLabel(unittest.TestCase):
 
 class Decode(unittest.TestCase):
     def test_chunks_split_mid_value_are_rejoined(self):
-        payload = common.flight_payload(make_page(DEFAULTS, VARIANTS, chunk_size=11))
+        payload = common.flight_payload(make_page(DEFAULTS, chunk_size=11))
         self.assertEqual(aa.default_models(payload), DEFAULTS)
-        self.assertEqual(aa.variant_index(payload), VARIANTS)
 
     def test_missing_data_is_a_parse_error(self):
         with self.assertRaises(common.ParseError):
-            aa.build("<html>nothing here</html>")
+            aa.build("<html>nothing here</html>", fetcher=FakeSite())
         with self.assertRaises(common.ParseError):
-            aa.build(make_page([], VARIANTS))
+            aa.build(make_page([]), fetcher=FakeSite())
+
+
+class Needed(unittest.TestCase):
+    def test_only_models_above_the_lowest_level_are_looked_up(self):
+        self.assertEqual(aa.needed_releases(DEFAULTS, ["xhigh"]), {"opus": {"id-opus"}, "fable": {"id-fable"}, "glm": {"id-glm"}})
+        self.assertEqual(set(aa.needed_releases(DEFAULTS, ["xhigh", "high"])), {"opus", "fable", "glm", "grok"})
+        self.assertEqual(set(aa.needed_releases(DEFAULTS, ["medium"])), {"opus", "fable", "glm", "grok", "gem"})
+
+    def test_one_request_per_model_and_none_with_a_fresh_cache(self):
+        site = FakeSite()
+        cache, variants, problems = aa.resolve_variants(DEFAULTS, ["medium"], {}, TODAY, site)
+        self.assertEqual(problems, [])
+        self.assertEqual(sorted(site.releases()), ["fable", "gem", "glm", "grok", "opus"])
+        self.assertIn(variant("opus-medium", "Claude Opus 5.5 (Medium, Default Fallback)", "opus"),
+                      [{k: v[k] for k in ("slug", "name", "releaseSlug")} for v in variants])
+        aa.resolve_variants(DEFAULTS, ["medium"], cache, TODAY, site)
+        self.assertEqual(len(site.urls), 5)  # all cached now
+
+    def test_a_model_that_cannot_be_read_is_an_error_not_a_silent_keep(self):
+        with self.assertRaises(common.ParseError) as cm:
+            aa.build(make_page(DEFAULTS), fetcher=FakeSite(fail={"opus"}))
+        self.assertIn("opus", str(cm.exception))
+
+    def test_a_failed_refresh_falls_back_to_the_cache(self):
+        cache, _, _ = aa.resolve_variants(DEFAULTS, ["xhigh"], {}, date(2026, 11, 1), FakeSite())
+        _, variants, problems = aa.resolve_variants(DEFAULTS, ["xhigh"], cache, TODAY, FakeSite(fail={"opus"}))
+        self.assertEqual(len(problems), 1)
+        self.assertIn("opus-xhigh", {v["slug"] for v in variants})
 
 
 class Swap(unittest.TestCase):
     def build(self, level="xhigh", **kw):
-        return aa.build(make_page(DEFAULTS, VARIANTS), level, **kw)
+        return aa.build(make_page(DEFAULTS), level, fetcher=FakeSite(), **kw)
 
     def test_xhigh_swaps_only_max(self):
         r = self.build("xhigh")
@@ -120,12 +182,8 @@ class Swap(unittest.TestCase):
 
     def test_already_present_variant_is_not_duplicated(self):
         defaults = DEFAULTS + [default("opus-xhigh", "Claude Opus 5.5 (Xhigh, Default Fallback)", "opus")]
-        r = aa.build(make_page(defaults, VARIANTS))
+        r = aa.build(make_page(defaults), fetcher=FakeSite())
         self.assertEqual(r.slugs.count("opus-xhigh"), 1)
-
-    def test_unknown_slug_is_rejected(self):
-        with self.assertRaises(common.ParseError):
-            aa.build(make_page(DEFAULTS + [default("ghost", "Ghost")], VARIANTS))
 
     def test_bad_arguments(self):
         with self.assertRaises(ValueError):
@@ -146,8 +204,8 @@ class Swap(unittest.TestCase):
 
 class Output(unittest.TestCase):
     def results(self):
-        page = make_page(DEFAULTS, VARIANTS)
-        return {lv: aa.build(page, lv) for lv in common.LEVELS}
+        page = make_page(DEFAULTS)
+        return {lv: aa.build(page, lv, fetcher=FakeSite()) for lv in common.LEVELS}
 
     def test_levels_land_in_their_own_folders(self):
         with tempfile.TemporaryDirectory() as tmp:
@@ -168,11 +226,14 @@ class Output(unittest.TestCase):
             self.assertEqual(json.loads((out / "latest.json").read_text())["changed_at"], "2030-01-01 00:00 UTC")
 
     def test_changed_link_rewrites_with_new_timestamp(self):
-        page = make_page(DEFAULTS, VARIANTS)
+        page = make_page(DEFAULTS)
+        site = FakeSite()
         with tempfile.TemporaryDirectory() as tmp:
             out = Path(tmp)
-            aa.write_level(aa.build(page, "xhigh"), out, now=datetime(2030, 1, 1, tzinfo=timezone.utc))
-            changed = aa.write_level(aa.build(page, "xhigh", unmatched="drop"), out, now=datetime(2031, 1, 1, tzinfo=timezone.utc))
+            aa.write_level(aa.build(page, "xhigh", fetcher=site), out, now=datetime(2030, 1, 1, tzinfo=timezone.utc))
+            changed = aa.write_level(
+                aa.build(page, "xhigh", unmatched="drop", fetcher=site), out, now=datetime(2031, 1, 1, tzinfo=timezone.utc)
+            )
             self.assertTrue(changed)
             self.assertEqual(json.loads((out / "latest.json").read_text())["changed_at"], "2031-01-01 00:00 UTC")
 
@@ -197,10 +258,10 @@ class Cli(unittest.TestCase):
     def test_prints_the_requested_level(self):
         with tempfile.TemporaryDirectory() as tmp:
             f = Path(tmp) / "page.html"
-            f.write_text(make_page(DEFAULTS, VARIANTS))
+            f.write_text(make_page(DEFAULTS))
             for level, slug in (("xhigh", "opus-xhigh"), ("high", "opus-high"), ("medium", "opus-medium")):
                 buf = io.StringIO()
-                with contextlib.redirect_stdout(buf):
+                with contextlib.redirect_stdout(buf), mock.patch.object(aa, "fetch", FakeSite()):
                     self.assertEqual(aa.main(["--input", str(f), "--level", level]), 0)
                 self.assertIn(slug, buf.getvalue())
 
@@ -208,7 +269,7 @@ class Cli(unittest.TestCase):
         with tempfile.TemporaryDirectory() as tmp:
             f = Path(tmp) / "page.html"
             f.write_text("<html></html>")
-            with contextlib.redirect_stderr(io.StringIO()):
+            with contextlib.redirect_stderr(io.StringIO()), mock.patch.object(aa, "fetch", FakeSite()):
                 self.assertEqual(aa.main(["--input", str(f)]), 1)
 
 
