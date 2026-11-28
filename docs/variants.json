@@ -1,0 +1,474 @@
+{
+  "releases": {
+    "claude-fable-5-2": {
+      "fetched": "2026-11-28",
+      "variants": [
+        {
+          "id": "593f2d23-247b-41c9-a679-cebd225f0a9a",
+          "slug": "claude-fable-5-2",
+          "name": "Claude Fable 5.2 (Max, Default Fallback)"
+        },
+        {
+          "id": "76942526-cc96-46b0-bc27-29561c53ed70",
+          "slug": "claude-fable-5-2-xhigh",
+          "name": "Claude Fable 5.2 (Xhigh, Default Fallback)"
+        },
+        {
+          "id": "fdc1913b-9497-45ef-83f7-17dae756f37e",
+          "slug": "claude-fable-5-2-high",
+          "name": "Claude Fable 5.2 (High, Default Fallback)"
+        },
+        {
+          "id": "0c9b4e05-9259-42cc-b40e-d6acbbeaa7e8",
+          "slug": "claude-fable-5-2-medium",
+          "name": "Claude Fable 5.2 (Medium, Default Fallback)"
+        },
+        {
+          "id": "cfc7acb1-d903-4858-9b6c-6c7776caf8f9",
+          "slug": "claude-fable-5-2-low",
+          "name": "Claude Fable 5.2 (Low, Default Fallback)"
+        }
+      ]
+    },
+    "claude-haiku-5-5": {
+      "fetched": "2026-11-28",
+      "variants": [
+        {
+          "id": "7d064a11-6e78-4030-b535-cdf940615041",
+          "slug": "claude-haiku-5-5",
+          "name": "Claude Haiku 5.5 (Max)"
+        },
+        {
+          "id": "41b5bf5e-daf6-42d9-b8d1-60e340a3028d",
+          "slug": "claude-haiku-5-5-xhigh",
+          "name": "Claude Haiku 5.5 (Xhigh)"
+        },
+        {
+          "id": "20829974-af06-497e-9f42-77fb958d43b9",
+          "slug": "claude-haiku-5-5-high",
+          "name": "Claude Haiku 5.5 (High)"
+        },
+        {
+          "id": "af26fff4-8120-41be-a5f0-86aaea023f20",
+          "slug": "claude-haiku-5-5-medium",
+          "name": "Claude Haiku 5.5 (Medium)"
+        },
+        {
+          "id": "42908ae3-d3bd-4934-be19-fbff93d3fde8",
+          "slug": "claude-haiku-5-5-low",
+          "name": "Claude Haiku 5.5 (Low)"
+        }
+      ]
+    },
+    "claude-opus-5-5": {
+      "fetched": "2026-11-28",
+      "variants": [
+        {
+          "id": "2f3c4dc9-a450-4303-8697-0237257cf08f",
+          "slug": "claude-opus-5-5",
+          "name": "Claude Opus 5.5 (Max, Default Fallback)"
+        },
+        {
+          "id": "df5bf99d-d228-4715-b41b-19ca86118777",
+          "slug": "claude-opus-5-5-xhigh",
+          "name": "Claude Opus 5.5 (Xhigh, Default Fallback)"
+        },
+        {
+          "id": "f314eade-2232-44bf-a3ab-9b326bc67de6",
+          "slug": "claude-opus-5-5-high",
+          "name": "Claude Opus 5.5 (High, Default Fallback)"
+        },
+        {
+          "id": "ea9e0da6-169f-43c6-92f5-730a10d6ff8d",
+          "slug": "claude-opus-5-5-medium",
+          "name": "Claude Opus 5.5 (Medium, Default Fallback)"
+        },
+        {
+          "id": "4416ca93-fde6-4b7b-abbc-3a6be109cc3d",
+          "slug": "claude-opus-5-5-low",
+          "name": "Claude Opus 5.5 (Low, Default Fallback)"
+        }
+      ]
+    },
+    "claude-sonnet-5-5": {
+      "fetched": "2026-11-28",
+      "variants": [
+        {
+          "id": "b171d979-5ec1-45de-b8b9-db1ee65e77ec",
+          "slug": "claude-sonnet-5-5",
+          "name": "Claude Sonnet 5.5 (Max, Default Fallback)"
+        },
+        {
+          "id": "975aeaef-50bd-4a65-9c73-f1015adcd4d4",
+          "slug": "claude-sonnet-5-5-xhigh",
+          "name": "Claude Sonnet 5.5 (Xhigh, Default Fallback)"
+        },
+        {
+          "id": "268525e2-f873-4178-bc07-e6a0ee1f002d",
+          "slug": "claude-sonnet-5-5-high",
+          "name": "Claude Sonnet 5.5 (High, Default Fallback)"
+        },
+        {
+          "id": "042e8a37-fcd0-40f4-8f41-99215fb68eda",
+          "slug": "claude-sonnet-5-5-medium",
+          "name": "Claude Sonnet 5.5 (Medium, Default Fallback)"
+        },
+        {
+          "id": "bbc2ffea-cf6b-43be-8c41-1769347e234d",
+          "slug": "claude-sonnet-5-5-low",
+          "name": "Claude Sonnet 5.5 (Low, Default Fallback)"
+        }
+      ]
+    },
+    "deepseek-v4-1-flash-1017": {
+      "fetched": "2026-11-28",
+      "variants": [
+        {
+          "id": "f151fd0b-2139-40cf-a3ec-995e8cedc592",
+          "slug": "deepseek-v4-1-flash-1017",
+          "name": "DeepSeek V4.1 Flash 1017 (Max)"
+        },
+        {
+          "id": "c3b66080-fdcb-48e4-8ade-6baf77921c7c",
+          "slug": "deepseek-v4-1-flash-1017-high",
+          "name": "DeepSeek V4.1 Flash 1017 (High)"
+        },
+        {
+          "id": "5720fd2f-873a-4765-8640-a153b38bd64d",
+          "slug": "deepseek-v4-1-flash-1017-non-reasoning",
+          "name": "DeepSeek V4.1 Flash 1017 (Non-reasoning)"
+        }
+      ]
+    },
+    "gemini-4-argon": {
+      "fetched": "2026-11-28",
+      "variants": [
+        {
+          "id": "d366dfa1-d940-4788-aa73-d298c45699b3",
+          "slug": "gemini-4-argon",
+          "name": "Gemini 4 Argon (High)"
+        },
+        {
+          "id": "48e6f735-f2bc-418f-b99f-3dc5a0ddda77",
+          "slug": "gemini-4-argon-medium",
+          "name": "Gemini 4 Argon (Medium)"
+        }
+      ]
+    },
+    "gemini-4-carbon": {
+      "fetched": "2026-11-28",
+      "variants": [
+        {
+          "id": "909ed0ba-bcc5-4f38-8162-08a4e187a772",
+          "slug": "gemini-4-carbon",
+          "name": "Gemini 4 Carbon (High)"
+        },
+        {
+          "id": "0d3eaafd-54ed-4f78-bdd7-05a2db883986",
+          "slug": "gemini-4-carbon-medium",
+          "name": "Gemini 4 Carbon (Medium)"
+        },
+        {
+          "id": "b3866703-a9f7-4ea2-8f3f-b361c90aaf0e",
+          "slug": "gemini-4-carbon-low",
+          "name": "Gemini 4 Carbon (Low)"
+        }
+      ]
+    },
+    "gemini-4-hydrogen": {
+      "fetched": "2026-11-28",
+      "variants": [
+        {
+          "id": "dad0e3b1-e3e7-477a-99f9-c14457a91114",
+          "slug": "gemini-4-hydrogen",
+          "name": "Gemini 4 Hydrogen (Xhigh)"
+        },
+        {
+          "id": "dae0262d-26a4-44d1-925a-6f2731cbda6a",
+          "slug": "gemini-4-hydrogen-high",
+          "name": "Gemini 4 Hydrogen (High)"
+        },
+        {
+          "id": "f0537484-af30-4a8a-bf34-368c552e5cfd",
+          "slug": "gemini-4-hydrogen-medium",
+          "name": "Gemini 4 Hydrogen (Medium)"
+        },
+        {
+          "id": "88c68c50-03c1-458a-9292-bd398c27adc5",
+          "slug": "gemini-4-hydrogen-low",
+          "name": "Gemini 4 Hydrogen (Low)"
+        }
+      ]
+    },
+    "gemini-4-neon": {
+      "fetched": "2026-11-28",
+      "variants": [
+        {
+          "id": "7c667f2d-0149-4eb1-864c-7e66c166ad88",
+          "slug": "gemini-4-neon",
+          "name": "Gemini 4 Neon (Xhigh)"
+        },
+        {
+          "id": "9b696f5b-b5d2-4b1f-9ed5-7c1446ec8421",
+          "slug": "gemini-4-neon-high",
+          "name": "Gemini 4 Neon (High)"
+        },
+        {
+          "id": "2ba1a8f6-e052-4a33-b178-4db1e86157e4",
+          "slug": "gemini-4-neon-medium",
+          "name": "Gemini 4 Neon (Medium)"
+        },
+        {
+          "id": "09fea5f5-7217-452d-b693-fcca01e07bdf",
+          "slug": "gemini-4-neon-low",
+          "name": "Gemini 4 Neon (Low)"
+        }
+      ]
+    },
+    "glm-5-3": {
+      "fetched": "2026-11-28",
+      "variants": [
+        {
+          "id": "cd684ea4-b475-4269-b001-d469d06d8a7a",
+          "slug": "glm-5-3",
+          "name": "GLM-5.3 (Max)"
+        },
+        {
+          "id": "cc1e488b-8ba4-464d-875d-690166b15ad3",
+          "slug": "glm-5-3-low",
+          "name": "GLM-5.3 (Low)"
+        }
+      ]
+    },
+    "gpt-6-1-terra": {
+      "fetched": "2026-11-28",
+      "variants": [
+        {
+          "id": "b0c462cf-f2d0-4126-9434-28db9502219f",
+          "slug": "gpt-6-1-terra",
+          "name": "GPT-6.1 Terra (Max)"
+        },
+        {
+          "id": "e8d443ba-8aca-4830-a186-ae869bb9c6fe",
+          "slug": "gpt-6-1-terra-xhigh",
+          "name": "GPT-6.1 Terra (Xhigh)"
+        },
+        {
+          "id": "ea3e1f50-f62d-41d2-849a-9af0413e4d37",
+          "slug": "gpt-6-1-terra-high",
+          "name": "GPT-6.1 Terra (High)"
+        },
+        {
+          "id": "c441e158-a87d-4116-911b-93325e4b4f1c",
+          "slug": "gpt-6-1-terra-medium",
+          "name": "GPT-6.1 Terra (Medium)"
+        },
+        {
+          "id": "c955b262-a17f-4f1a-b097-6860b866295b",
+          "slug": "gpt-6-1-terra-low",
+          "name": "GPT-6.1 Terra (Low)"
+        },
+        {
+          "id": "0d3c777f-6817-42d7-9bb9-223314bc5a57",
+          "slug": "gpt-6-1-terra-non-reasoning",
+          "name": "GPT-6.1 Terra (Non-reasoning)"
+        }
+      ]
+    },
+    "gpt-6-2-astra": {
+      "fetched": "2026-11-28",
+      "variants": [
+        {
+          "id": "75c1b0b8-9db3-4c7e-95be-d74e59defee4",
+          "slug": "gpt-6-2-astra",
+          "name": "GPT-6.2 Astra (Max)"
+        },
+        {
+          "id": "592572d5-f789-4106-abbc-fadf2206d10b",
+          "slug": "gpt-6-2-astra-xhigh",
+          "name": "GPT-6.2 Astra (Xhigh)"
+        },
+        {
+          "id": "fe959a7a-944c-4ba8-8e41-349712599b39",
+          "slug": "gpt-6-2-astra-high",
+          "name": "GPT-6.2 Astra (High)"
+        },
+        {
+          "id": "8cec011f-c959-4726-8668-2ee2409a6bca",
+          "slug": "gpt-6-2-astra-medium",
+          "name": "GPT-6.2 Astra (Medium)"
+        },
+        {
+          "id": "cc93ecfd-845e-455d-9642-6799d7133b7e",
+          "slug": "gpt-6-2-astra-low",
+          "name": "GPT-6.2 Astra (Low)"
+        }
+      ]
+    },
+    "gpt-6-2-sol": {
+      "fetched": "2026-11-28",
+      "variants": [
+        {
+          "id": "a1a84b18-e8c9-48fb-8e04-6003bd9f6ff4",
+          "slug": "gpt-6-2-sol",
+          "name": "GPT-6.2 Sol (Max)"
+        },
+        {
+          "id": "27c326a6-ec9b-415f-a29e-b1f4927484dc",
+          "slug": "gpt-6-2-sol-xhigh",
+          "name": "GPT-6.2 Sol (Xhigh)"
+        },
+        {
+          "id": "cd85e412-c43f-4535-bf8e-5ba113d97ca3",
+          "slug": "gpt-6-2-sol-high",
+          "name": "GPT-6.2 Sol (High)"
+        },
+        {
+          "id": "82b37079-56d9-4451-8a1a-22b0a921f4f8",
+          "slug": "gpt-6-2-sol-medium",
+          "name": "GPT-6.2 Sol (Medium)"
+        },
+        {
+          "id": "a77965fb-2117-4e2c-bd8b-80b5579a7e7e",
+          "slug": "gpt-6-2-sol-low",
+          "name": "GPT-6.2 Sol (Low)"
+        }
+      ]
+    },
+    "gpt-6-luna": {
+      "fetched": "2026-11-28",
+      "variants": [
+        {
+          "id": "6fb13851-40ce-4bda-ad3f-6b38e0c5daa7",
+          "slug": "gpt-6-luna",
+          "name": "GPT-6 Luna (Max)"
+        },
+        {
+          "id": "19813eb2-460a-475c-af65-810bb8660fec",
+          "slug": "gpt-6-luna-xhigh",
+          "name": "GPT-6 Luna (Xhigh)"
+        },
+        {
+          "id": "7d1229bc-deea-4717-ba5b-f59a35d991e3",
+          "slug": "gpt-6-luna-high",
+          "name": "GPT-6 Luna (High)"
+        },
+        {
+          "id": "36667da0-9222-4967-adbb-f7efa15ad213",
+          "slug": "gpt-6-luna-medium",
+          "name": "GPT-6 Luna (Medium)"
+        },
+        {
+          "id": "bf9708d8-933d-44f6-affa-b696a7a650c9",
+          "slug": "gpt-6-luna-low",
+          "name": "GPT-6 Luna (Low)"
+        },
+        {
+          "id": "63cb48ea-0b0c-4e07-8ded-6d28dec4fa28",
+          "slug": "gpt-6-luna-non-reasoning",
+          "name": "GPT-6 Luna (Non-reasoning)"
+        }
+      ]
+    },
+    "grok-4-7": {
+      "fetched": "2026-11-28",
+      "variants": [
+        {
+          "id": "59627802-1546-422c-9a65-65b61c022d36",
+          "slug": "grok-4-7",
+          "name": "Grok 4.7 (Xhigh)"
+        },
+        {
+          "id": "272f5f03-aea9-4675-a244-2b753b618cdf",
+          "slug": "grok-4-7-high",
+          "name": "Grok 4.7 (High)"
+        },
+        {
+          "id": "208c16f0-8c5b-4524-ac8a-ac74c02e80a9",
+          "slug": "grok-4-7-low",
+          "name": "Grok 4.7 (Low)"
+        }
+      ]
+    },
+    "mistral-large-4": {
+      "fetched": "2026-11-28",
+      "variants": [
+        {
+          "id": "ea5019ae-b0b7-49a5-80b3-0e584807af0f",
+          "slug": "mistral-large-4",
+          "name": "Mistral Large 4 (High)"
+        },
+        {
+          "id": "27b24366-fd1a-44b7-8011-e24d7501318d",
+          "slug": "mistral-large-4-medium",
+          "name": "Mistral Large 4 (Medium)"
+        }
+      ]
+    },
+    "muse-ember": {
+      "fetched": "2026-11-28",
+      "variants": [
+        {
+          "id": "dbf63365-127f-41ee-9e51-81173adb3502",
+          "slug": "muse-ember",
+          "name": "Muse Ember (Max)"
+        },
+        {
+          "id": "7a64ffc4-36c3-4369-981e-73abdd6ff5e2",
+          "slug": "muse-ember-xhigh",
+          "name": "Muse Ember (Xhigh)"
+        }
+      ]
+    },
+    "muse-wonder": {
+      "fetched": "2026-11-28",
+      "variants": [
+        {
+          "id": "ff2f3f3d-783f-4e27-8a39-47237501a313",
+          "slug": "muse-wonder",
+          "name": "Muse Wonder (Max)"
+        },
+        {
+          "id": "38a98e3d-779b-49ec-b005-230a3a72088a",
+          "slug": "muse-wonder-high",
+          "name": "Muse Wonder (High)"
+        }
+      ]
+    },
+    "muse-wonder-full": {
+      "fetched": "2026-11-28",
+      "variants": [
+        {
+          "id": "e994a6e0-d36b-4dab-8ae1-c1b469e4d9e2",
+          "slug": "muse-wonder-full",
+          "name": "Muse Wonder Full (Max)"
+        }
+      ]
+    },
+    "qwen3-8-27b": {
+      "fetched": "2026-11-28",
+      "variants": [
+        {
+          "id": "b01dee41-c62b-48ed-8d16-984adc405e5c",
+          "slug": "qwen3-8-27b",
+          "name": "Qwen3.8 27B (Xhigh)"
+        },
+        {
+          "id": "6657d7de-a2a9-40bc-a32f-86e80ad63698",
+          "slug": "qwen3-8-27b-medium",
+          "name": "Qwen3.8 27B (Medium)"
+        },
+        {
+          "id": "7e30585f-fad7-40df-a8cb-03c1d96df38a",
+          "slug": "qwen3-8-27b-low",
+          "name": "Qwen3.8 27B (Low)"
+        },
+        {
+          "id": "353c92f3-2148-4c2d-9231-aa7e1322a1fd",
+          "slug": "qwen3-8-27b-non-reasoning",
+          "name": "Qwen3.8 27B (Non-reasoning)"
+        }
+      ]
+    }
+  }
+}

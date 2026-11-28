@@ -43,6 +43,7 @@ from aa_common import (
     write_text,
 )
 from aa_costs import PLANS
+from aa_variants import initial_models, release_of
 
 LEADERBOARD_URL = "https://artificialanalysis.ai/leaderboards/models"
 GRADES = ("max", "xhigh", "high", "medium")
@@ -114,17 +115,21 @@ class Cost:
 
 
 def leaderboard_models(page: str) -> list[dict]:
-    """The models on the leaderboard page: ``{slug, name, intelligenceIndex, modelCreatorName, modelCreatorColor}``."""
-    payload = flight_payload(page)
-    key = '"initialModels":'
-    i = payload.find(key + "[")
-    if i == -1:
-        raise ParseError('"initialModels" not found in the leaderboard page data')
-    models, _ = json.JSONDecoder().raw_decode(payload, i + len(key))
-    usable = [m for m in models if isinstance(m, dict) and {"slug", "name", "intelligenceIndex"} <= m.keys()]
+    """The models on the leaderboard page: ``{id, name, release, intelligenceIndex, modelCreatorName,
+    modelCreatorColor}`` (older pages had a ``slug`` instead of the id and release)."""
+    models = initial_models(flight_payload(page), "leaderboard page")
+    usable = [
+        m
+        for m in models
+        if {"name", "intelligenceIndex"} <= m.keys() and (isinstance(m.get("slug"), str) or isinstance(m.get("id"), str))
+    ]
     if not usable:
         raise ParseError("leaderboard has no entries with an Intelligence Index")
     return usable
+
+
+def _key(m: dict) -> str:
+    return m["slug"] if isinstance(m.get("slug"), str) else m["id"]
 
 
 def short_name(name: str) -> str:
@@ -159,17 +164,20 @@ def _pick(candidates: list[Entry], grade: str) -> Entry | None:
 def families(models: list[dict], variants: list[dict]) -> dict[str, list[Entry]]:
     """Every scored variant, grouped by the release (model) it belongs to.
 
-    ``variants`` is the site's ``{slug, name, releaseSlug}`` list; a slug missing from it
-    stands alone.
+    ``variants`` is a ``{slug, name, releaseSlug}`` list, with an ``id`` where known, that
+    gives each leaderboard entry its slug when the leaderboard only has an id. An entry whose
+    slug is unknown keeps its id in place of a slug; one with no known release stands alone.
     """
-    release_of = {v["slug"]: v["releaseSlug"] for v in variants}
+    slug_of = {v["id"]: v["slug"] for v in variants if v.get("id")}
+    release_by_slug = {v["slug"]: v["releaseSlug"] for v in variants}
     grouped: dict[str, list[Entry]] = {}
     for m in models:
         score = m["intelligenceIndex"]
         if isinstance(score, bool) or not isinstance(score, (int, float)):
             continue
+        slug = m["slug"] if isinstance(m.get("slug"), str) else slug_of.get(m["id"], m["id"])
         entry = Entry(
-            slug=m["slug"],
+            slug=slug,
             name=m["name"],
             label=short_name(m["name"]),
             lab=m.get("modelCreatorName") or "",
@@ -177,8 +185,28 @@ def families(models: list[dict], variants: list[dict]) -> dict[str, list[Entry]]
             score=round(float(score), 1),
             effort=parse_label(m["name"]).effort,
         )
-        grouped.setdefault(release_of.get(m["slug"]) or m["slug"], []).append(entry)
+        grouped.setdefault(release_of(m) or release_by_slug.get(slug) or slug, []).append(entry)
     return grouped
+
+
+def needed_releases(models: list[dict], variants: list[dict]) -> dict[str, set[str]]:
+    """The models whose own page must be read to give the charts' columns their slugs: every
+    release that has a column on a chart or the step-down chart, with the ids of all its
+    leaderboard variants. Read before the charts are drawn, from a first pass without slugs."""
+    boards = leaderboards(models, variants)
+    pairs = step_down_pairs(models, variants)
+    shown = {e.slug for rows in boards.values() for e in rows} | {e.slug for p in pairs for e in (p.best, p.nxt)}
+    slug_of = {v["id"]: v["slug"] for v in variants if v.get("id")}
+    needed: dict[str, set[str]] = {}
+    for m in models:
+        release = release_of(m)
+        if release and isinstance(m.get("id"), str) and slug_of.get(m["id"], m["id"]) in shown:
+            needed[release] = set()
+    for m in models:
+        release = release_of(m)
+        if release in needed and isinstance(m.get("id"), str):
+            needed[release].add(m["id"])
+    return needed
 
 
 def leaderboards(

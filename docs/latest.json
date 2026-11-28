@@ -1,13 +1,9 @@
 {
   "level": "xhigh",
-  "url": "https://artificialanalysis.ai/models?models=mimo-v2-6-pro%2Cgpt-6-astra-xhigh%2Cclaude-opus-5-5-xhigh%2Cling-3-1-flash-1019%2Cclaude-fable-5-2-xhigh%2Cgrok-4-7%2Ckimi-k3-1-pro%2Creflection-beam%2Cgpt-6-luna-xhigh%2Cclaude-haiku-5-5-xhigh%2Cgemini-4-carbon%2Cqwen3-8-27b%2Cgpt-6-1-terra-xhigh%2Cqwen3-8-max%2Cclaude-sonnet-5-5-xhigh%2Cgpt-6-1-sol-xhigh%2Ck2-horizon-375b-a23b%2Cglm-5-3%2Ctencent-hy4%2Cgemini-4-hydrogen%2Cmuse-ember-xhigh%2Cnemotron-3-5-super-vl%2Cinkling-2-small%2Cmuse-wonder-full%2Cmistral-large-4%2Cdeepseek-v4-1-flash-1017%2Cmuse-wonder",
-  "changed_at": "2026-11-12 19:59 UTC",
+  "url": "https://artificialanalysis.ai/models?models=mimo-v2-6-pro%2Cclaude-opus-5-5-xhigh%2Cling-3-1-flash%2Cclaude-fable-5-2-xhigh%2Cgrok-4-7%2Ckimi-k3-1-pro%2Creflection-beam%2Cgpt-6-luna-xhigh%2Cgpt-6-2-astra-xhigh%2Cgemini-4-neon%2Cclaude-haiku-5-5-xhigh%2Cgemini-4-carbon%2Cgpt-6-2-sol-xhigh%2Cqwen3-8-27b%2Cgpt-6-1-terra-xhigh%2Cclaude-sonnet-5-5-xhigh%2Ck2-horizon-375b-a23b%2Cglm-5-3%2Ctencent-hy4%2Cgemini-4-hydrogen%2Cmuse-ember-xhigh%2Cnemotron-3-5-super-vl%2Cinkling-2-small%2Cmuse-wonder-full%2Cmistral-large-4%2Cdeepseek-v4-1-flash-1017%2Cqwen4-max%2Cmuse-wonder",
+  "changed_at": "2026-11-28 05:47 UTC",
   "source": "https://artificialanalysis.ai/models",
   "swapped": [
-    {
-      "from": "GPT-6 Astra (Max)",
-      "to": "GPT-6 Astra (Xhigh)"
-    },
     {
       "from": "Claude Opus 5.5 (Max, Default Fallback)",
       "to": "Claude Opus 5.5 (Xhigh, Default Fallback)"
@@ -21,8 +17,16 @@
       "to": "GPT-6 Luna (Xhigh)"
     },
     {
+      "from": "GPT-6.2 Astra (Max)",
+      "to": "GPT-6.2 Astra (Xhigh)"
+    },
+    {
       "from": "Claude Haiku 5.5 (Max)",
       "to": "Claude Haiku 5.5 (Xhigh)"
+    },
+    {
+      "from": "GPT-6.2 Sol (Max)",
+      "to": "GPT-6.2 Sol (Xhigh)"
     },
     {
       "from": "GPT-6.1 Terra (Max)",
@@ -31,10 +35,6 @@
     {
       "from": "Claude Sonnet 5.5 (Max, Default Fallback)",
       "to": "Claude Sonnet 5.5 (Xhigh, Default Fallback)"
-    },
-    {
-      "from": "GPT-6.1 Sol (Max)",
-      "to": "GPT-6.1 Sol (Xhigh)"
     },
     {
       "from": "Muse Ember (Max)",

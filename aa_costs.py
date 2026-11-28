@@ -1,7 +1,9 @@
 """What one full run of the Intelligence Index costs, at API prices and on a subscription.
 
 Artificial Analysis reports the cost of a full run of its index for every model variant. It
-sits in the data of each model's comparison page, two models per page. Costs only move when
+sits in the data of each model's own page (``/models/<release>``), one page for all of a
+model's variants. (Until November 2026 it was read from comparison pages, two variants per
+page, but those now exist only for some pairs.) Costs only move when
 Artificial Analysis re-runs a model, so they are cached in ``costs.json`` and each entry is
 refreshed once it is a week old. A failed refresh keeps the old value.
 
@@ -21,8 +23,7 @@ from pathlib import Path
 from typing import Callable
 
 from aa_common import ParseError, fetch, flight_payload, read_json, write_text
-
-COMPARE_URL = "https://artificialanalysis.ai/models/comparisons/{a}-vs-{b}"
+from aa_variants import RELEASE_URL
 MAX_AGE_DAYS = 7
 
 # Lab (as Artificial Analysis names it) -> (plan, how many times more usage than API list prices it
@@ -41,7 +42,7 @@ Fetcher = Callable[[str], str]
 
 
 def _model_object(payload: str, slug: str) -> dict | None:
-    """The full record for ``slug`` in a comparison page: the dict that has it as its slug and
+    """The full record for ``slug`` in a model page: the dict that has it as its slug and
     many other fields (the page also mentions the slug in small summary lists)."""
     decoder = json.JSONDecoder()
     for m in re.finditer(r'"slug":"%s"' % re.escape(slug), payload):
@@ -144,41 +145,38 @@ def _is_stale(entry: dict | None, today: date) -> bool:
     return (today - date.fromisoformat(entry["fetched"])).days >= MAX_AGE_DAYS
 
 
-def _pairs(slugs: list[str], anchors: list[str]) -> list[tuple[str, str]]:
-    """Two slugs per request. An odd one out is paired with another known model, and only
-    with itself when there is no other (a page compares two models, not one)."""
-    pairs = []
-    for i in range(0, len(slugs), 2):
-        a = slugs[i]
-        b = slugs[i + 1] if i + 1 < len(slugs) else next((s for s in anchors if s != a), a)
-        pairs.append((a, b))
-    return pairs
-
-
 def refresh(
-    cache: dict[str, dict], wanted: list[str], today: date, fetcher: Fetcher = fetch
+    cache: dict[str, dict],
+    wanted: list[str],
+    today: date,
+    release_by_slug: dict[str, str],
+    fetcher: Fetcher = fetch,
 ) -> tuple[dict[str, dict], list[str]]:
-    """Bring the cache up to date for ``wanted``.
+    """Bring the cache up to date for ``wanted``, one model page per release.
 
     Returns the new cache and a list of problems, one per failed request or slug the page did
     not carry. Entries that could not be refreshed keep their old value.
     """
     new = {k: dict(v) for k, v in cache.items()}
-    anchors = list(dict.fromkeys(wanted))
-    stale = [s for s in anchors if _is_stale(cache.get(s), today)]
+    stale = [s for s in dict.fromkeys(wanted) if _is_stale(cache.get(s), today)]
     problems: list[str] = []
-    for a, b in _pairs(stale, anchors):
+    by_release: dict[str, list[str]] = {}
+    for slug in stale:
+        release = release_by_slug.get(slug)
+        if release is None:
+            problems.append(f"{slug}: no known model page")
+        else:
+            by_release.setdefault(release, []).append(slug)
+    for release, slugs in by_release.items():
         try:
-            found = variant_facts(fetcher(COMPARE_URL.format(a=a, b=b)), [a, b])
+            found = variant_facts(fetcher(RELEASE_URL.format(release=release)), slugs)
         except (ParseError, OSError) as exc:
-            problems.append(f"{a} vs {b}: {exc}")
+            problems.append(f"{release}: {exc}")
             continue
-        for slug in dict.fromkeys((a, b)):
-            if slug not in stale:
-                continue  # only here as a partner
+        for slug in slugs:
             if slug in found:
                 facts = {k: (round(v, 2) if v is not None else None) for k, v in found[slug].items()}
                 new[slug] = {**facts, "fetched": today.isoformat()}
             else:
-                problems.append(f"{slug}: no cost or speed data on its comparison page")
+                problems.append(f"{slug}: no cost or speed data on its model page")
     return new, problems
