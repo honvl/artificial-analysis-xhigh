@@ -8,10 +8,12 @@ Artificial Analysis re-runs a model, so they are cached in ``costs.json`` and ea
 refreshed once it is a week old. A failed refresh keeps the old value.
 
 The subscription figure is Artificial Analysis's cost divided by how much more usage a plan
-gives than API list prices. The multipliers below were measured by Paweł Huryn by burning real
-plans (https://x.com/PawelHuryn/status/2107780775558979757). They are one person's estimates,
-measured on one model per vendor: SemiAnalysis finds that what a $200 Claude plan buys depends
-heavily on the model and workload (https://x.com/SemiAnalysis_/status/2107252022424531076).
+gives than API list prices. Where Adam Holter's Priors (https://mypriors.com/adamholter) has a
+measured figure for the model itself, that is used (``MODEL_PLANS``); otherwise the lab's figure
+measured by Paweł Huryn by burning real plans (https://x.com/PawelHuryn/status/2107780775558979757)
+is (``PLANS``). Per-model figures matter: SemiAnalysis finds that what a $200 Claude plan buys
+depends heavily on the model and workload (https://x.com/SemiAnalysis_/status/2107252022424531076),
+and Holter's data shows the same (Fable 5.2 gets 27x on Claude Ultra, Opus 5.5 54x on Max 5x).
 """
 from __future__ import annotations
 
@@ -37,6 +39,36 @@ PLANS: dict[str, tuple[str, float]] = {
     "OpenAI": ("ChatGPT", 10.25),
     "SpaceXAI": ("SuperGrok + X Premium+", 80.0),
 }
+
+# Model (Artificial Analysis release slug) -> (plan, multiplier), from Adam Holter's Priors
+# (https://mypriors.com/adamholter), snapshot of 2026-11-28. Priors' "subscription token price"
+# is a plan's monthly fee divided by the tokens it allows in a month, mostly from Real API
+# Pricing's measured allowances (https://github.com/Fei-Craft/real-api-pricing, MIT), on the plan
+# that subsidizes the model most. The multiplier here is the model's API list price divided by
+# that, both at Priors' agentic-coding token mix (97% cache reads, 2.5% input, 0.5% output).
+# Fable 5.2 comes from a reading of the weekly limit it shares with Opus (Theo,
+# https://x.com/theo/status/2119960608816988596): it burns that limit 2.4x as fast as Opus.
+# Left out on purpose: Priors' "assumed" entries (Gemini 4 Carbon and Hydrogen, assumed to price
+# like Gemini 3.8 Flash), which are guesses, not measurements; and readings only on a third-party
+# plan, not the lab's own (GPT-6.1 Terra, read only on Devin Max at 2.3x), which would price the
+# model by what is missing from the data. A model not listed falls back to its lab in PLANS.
+# Confidence as Priors gives it is in the comment.
+MODEL_PLANS: dict[str, tuple[str, float]] = {
+    "claude-fable-5-2": ("Claude Ultra", 27.2),  # medium, 2026-11-11
+    "claude-opus-5-5": ("Claude Max 5x", 53.9),  # medium, 2026-09-29..10-03
+    "claude-sonnet-5-5": ("Claude Max 5x", 53.9),  # low
+    "claude-haiku-5-5": ("Claude Max 5x", 43.7),  # low
+    "gpt-6-2-astra": ("ChatGPT Pro 10x", 15.3),  # high, 2026-11-27
+    "gpt-6-2-sol": ("ChatGPT Pro 10x", 19.4),  # high, 2026-11-27
+    "gpt-6-luna": ("ChatGPT Pro 10x", 13.5),  # medium
+    "gemini-4-neon": ("Google AI Ultra 20x", 48.0),  # preliminary, 2026-11-18
+    "grok-4-7": ("X Ultra", 20.2),  # low, 2026-09-22
+}
+
+
+def plan_for(lab: str, release: str) -> tuple[str, float] | None:
+    """The plan and multiplier for a model: its own measured figure, else its lab's, else None."""
+    return MODEL_PLANS.get(release) or PLANS.get(lab)
 
 Fetcher = Callable[[str], str]
 

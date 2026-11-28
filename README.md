@@ -35,16 +35,25 @@ in the default chart that has both variants (snapshot from 2026-10-24, max → x
 | GPT-6 Luna | $0.068 → $0.042 (−38%)<br>on ChatGPT: $0.0066 → $0.0041 | −38% | −45% | 38.1 → 34.6 |
 
 The second line in each cost cell is the same cost paid from a subscription: Artificial Analysis's
-cost divided by how much more usage the plan gives than API list prices. The multipliers, 45.3x for
-Claude Max 20x ($200 a month), 10.25x for any ChatGPT plan and 80x for SuperGrok plus X Premium+
-(used by the chart bars below), were measured by
-[Paweł Huryn](https://x.com/PawelHuryn/status/2107780775558979757) by burning real plans. He also
-re-priced a full run of the whole index this way: Opus 5.5 at max costs $8,708 at API prices but
-about $192 on Claude Max 20x, nearly a full $200 month, and about $90 at xhigh ($4,057 at API prices).
-These are one person's estimates, measured on one model per vendor. SemiAnalysis
-[found](https://x.com/SemiAnalysis_/status/2107252022424531076) that what the same $200 Claude plan
-buys depends on the model and workload, from about 12x for Fable 5.1 to about 63x for Sonnet 5.5,
-so the Fable 5.1 line in particular is probably too low by a factor of three or four.
+cost divided by how much more usage the plan gives than API list prices. This table is a snapshot
+from 2026-10-24 and uses the lab-wide multipliers measured by
+[Paweł Huryn](https://x.com/PawelHuryn/status/2107780775558979757) by burning real plans: 45.3x
+for Claude Max 20x ($200 a month), 10.25x for any ChatGPT plan and 80x for SuperGrok plus X
+Premium+. SemiAnalysis [found](https://x.com/SemiAnalysis_/status/2107252022424531076) that what
+the same $200 Claude plan buys depends on the model and workload, from about 12x for Fable 5.1 to
+about 63x for Sonnet 5.5, so the Fable 5.1 line in particular is probably too low by a factor of
+three or four.
+
+The chart bars below therefore use a figure for the model itself where one is measured, from
+[Adam Holter's Priors](https://mypriors.com/adamholter). Priors divides a plan's monthly fee by the
+tokens it allows, mostly from [Real API Pricing](https://github.com/Fei-Craft/real-api-pricing)'s
+measured allowances, and picks the plan that subsidizes the model most. Dividing the model's list
+price by that, at Priors' coding-agent token mix (97% cache reads), gives the multiplier. As of
+2026-11-28: Opus 5.5 and Sonnet 5.5 get 53.9x on Claude Max 5x, Haiku 5.5 43.7x, Fable 5.2 only
+27.2x on Claude Ultra (it burns the weekly limit it shares with Opus 2.4x as fast), GPT-6.2 Sol
+19.4x and GPT-6.2 Astra 15.3x on ChatGPT Pro 10x, GPT-6 Luna 13.5x, Grok 4.7 20.2x on X Ultra, and
+Gemini 4 Neon 48x on Google AI Ultra 20x. Models Priors has no measured reading for on the lab's
+own plan fall back to Huryn's lab figure. The table is `MODEL_PLANS` in `aa_costs.py`.
 
 xhigh uses 22% to 62% fewer output tokens, which is where the savings come from. The trade-off is a
 slightly lower Intelligence Index score, 0.2 to 4.1 points lower in this snapshot. Anthropic's docs
@@ -71,19 +80,20 @@ and so on), read from the same page as the scores. Because some lab colors are c
 also named in each column's tooltip and in the table views on the
 [summary page](https://honvl.github.io/artificial-analysis-xhigh/summary.html).
 
-The thin dark bar beside a column is what one full run of the index costs on that lab's
-subscription, using the multipliers described above, read off the dollar axis on the right. It is a
+The thin dark bar beside a column is what one full run of the index costs on a subscription,
+using the multipliers described above, read off the dollar axis on the right. It is a
 different measure from the score, so it has its own scale, and that scale is shared by all four
-charts so you can see cost fall as effort drops: Opus 5.5 on Claude Max 20x is $192 at max, $90 at
-xhigh, $48 at high and $36 at medium (2026-10-24). Only labs with a measured multiplier get a bar
-(Anthropic, OpenAI and xAI), so Google, Meta, Kimi and the rest have none. The exact figures are in
-the table views on the summary page.
+charts so you can see cost fall as effort drops: Opus 5.5 on Claude Max 5x is $165 at max and $88
+at xhigh (2026-11-28). Only models with a measured multiplier get a bar: Anthropic's, OpenAI's and
+xAI's through their lab's figure, and Gemini 4 Neon through its own. The exact figures, and the
+plan each uses, are in the table views on the summary page.
 
-Meta and Google are waiting on a measurement. The only Muse multipliers were taken on Muse Spark 1.3
-before Muse Wonder launched, they range from about 11x to 51x for the $50 plan depending on the
-source, and they do not carry over to Muse Wonder Full, which users report burns a plan's quota far
-faster and which has no API price to divide. Nobody has published a Gemini plan multiplier yet.
-Adding either is one line in `PLANS` in `aa_costs.py` once there is a number.
+Meta and the rest of Google are waiting on a measurement. The only Muse multipliers were taken on
+Muse Spark 1.3 before Muse Wonder launched, they range from about 11x to 51x for the $50 plan
+depending on the source, and they do not carry over to Muse Wonder Full, which users report burns
+a plan's quota far faster and which has no API price to divide. Priors only assumes figures for
+Gemini 4 Carbon and Hydrogen (that they price like Gemini 3.8 Flash), so they get no bar. Adding a
+model is one line in `MODEL_PLANS` in `aa_costs.py`, and a lab one line in `PLANS`.
 
 ### max (the Artificial Analysis default)
 
