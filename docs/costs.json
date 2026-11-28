@@ -152,21 +152,28 @@
       "ttfat_s": null,
       "tps": null,
       "e2e_s": null,
-      "fetched": "2026-11-09"
+      "fetched": "2026-11-28"
     },
     "gemini-4-hydrogen": {
       "usd": 4085.72,
       "ttfat_s": null,
       "tps": null,
       "e2e_s": null,
-      "fetched": "2026-11-12"
+      "fetched": "2026-11-28"
     },
     "gemini-4-hydrogen-high": {
       "usd": 1768.4,
       "ttfat_s": null,
       "tps": null,
       "e2e_s": null,
-      "fetched": "2026-11-12"
+      "fetched": "2026-11-28"
+    },
+    "gemini-4-hydrogen-medium": {
+      "usd": 803.94,
+      "ttfat_s": null,
+      "tps": null,
+      "e2e_s": null,
+      "fetched": "2026-11-28"
     },
     "gemini-4-neon": {
       "usd": 7787.91,

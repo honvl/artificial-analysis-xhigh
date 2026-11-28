@@ -194,12 +194,20 @@ class Plans(unittest.TestCase):
         self.assertEqual(costs.plan_for("Anthropic", "claude-fable-5-2"), ("Claude Ultra", 27.2))
         self.assertEqual(costs.plan_for("Google", "gemini-4-neon"), ("Google AI Ultra 20x", 48.0))
         self.assertEqual(costs.plan_for("Anthropic", "some-new-claude"), costs.PLANS["Anthropic"])  # lab fallback
-        self.assertIsNone(costs.plan_for("Google", "gemini-4-carbon"))  # Priors only assumes this one
+        self.assertEqual(costs.plan_for("Google", "gemini-4-carbon"), ("Google AI Pro, assumed", 61.8))  # assumed, not measured
+        self.assertTrue(costs.is_assumed("Google", "gemini-4-carbon"))
+        self.assertFalse(costs.is_assumed("Google", "gemini-4-neon"))
+        self.assertIsNone(costs.plan_for("Google", "gemini-4-argon"))  # no figure at all
         self.assertEqual(costs.plan_for("OpenAI", "gpt-6-1-terra"), costs.PLANS["OpenAI"])  # only a third-party plan reading
         self.assertIsNone(costs.plan_for("Meta", "muse-wonder"))
 
+    def test_a_measured_figure_always_wins_over_an_assumed_one(self):
+        for release in costs.ASSUMED_PLANS:
+            self.assertNotIn(release, costs.MODEL_PLANS)
+        self.assertFalse(costs.is_assumed("Anthropic", "gemini-4-carbon"))  # a lab figure is a measurement
+
     def test_model_plans_are_keyed_by_release_slug_and_plausible(self):
-        for release, (plan, mult) in costs.MODEL_PLANS.items():
+        for release, (plan, mult) in {**costs.MODEL_PLANS, **costs.ASSUMED_PLANS}.items():
             self.assertRegex(release, r"^[a-z0-9]+(-[a-z0-9]+)*$")  # no dots: Artificial Analysis slugs
             self.assertTrue(plan)
             self.assertGreater(mult, 1)

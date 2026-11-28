@@ -51,9 +51,21 @@ measured allowances, and picks the plan that subsidizes the model most. Dividing
 price by that, at Priors' coding-agent token mix (97% cache reads), gives the multiplier. As of
 2026-11-28: Opus 5.5 and Sonnet 5.5 get 53.9x on Claude Max 5x, Haiku 5.5 43.7x, Fable 5.2 only
 27.2x on Claude Ultra (it burns the weekly limit it shares with Opus 2.4x as fast), GPT-6.2 Sol
-19.4x and GPT-6.2 Astra 15.3x on ChatGPT Pro 10x, GPT-6 Luna 13.5x, Grok 4.7 20.2x on X Ultra, and
+19.4x and GPT-6.2 Astra 10.9x on ChatGPT Pro 10x, GPT-6 Luna 13.5x, Grok 4.7 20.2x on X Ultra, and
 Gemini 4 Neon 48x on Google AI Ultra 20x. Models Priors has no measured reading for on the lab's
 own plan fall back to Huryn's lab figure. The table is `MODEL_PLANS` in `aa_costs.py`.
+
+The GPT-6.2 figures account for OpenAI's 2026-11-26 billing fix, which
+[made the same work reach ChatGPT plan limits 40% faster](https://x.com/thsottiaux/status/2125784147889393806)
+on GPT-6.2 Astra and Sol. Priors' Sol reading moved with it the next day (29.9x to 19.4x), so it
+is used as is. Its Astra reading did not, so Astra's 15.3x is divided by 1.4 here, to 10.9x. GPT-6.2
+Sol still looks cheap because its run is cheap at API prices to begin with ($698 at xhigh, against
+$4,766 for Opus 5.5).
+
+Gemini 4 Carbon and Hydrogen have only an assumed figure in Priors, that a Google AI Pro token costs
+what a Gemini 3.8 Flash token does, which gives 61.8x and 23.2x. Their bars are dashed outlines
+rather than solid, so they read as estimates. They are in `ASSUMED_PLANS`, used only when nothing
+measured exists.
 
 xhigh uses 22% to 62% fewer output tokens, which is where the savings come from. The trade-off is a
 slightly lower Intelligence Index score, 0.2 to 4.1 points lower in this snapshot. Anthropic's docs
@@ -84,16 +96,16 @@ The thin dark bar beside a column is what one full run of the index costs on a s
 using the multipliers described above, read off the dollar axis on the right. It is a
 different measure from the score, so it has its own scale, and that scale is shared by all four
 charts so you can see cost fall as effort drops: Opus 5.5 on Claude Max 5x is $165 at max and $88
-at xhigh (2026-11-28). Only models with a measured multiplier get a bar: Anthropic's, OpenAI's and
-xAI's through their lab's figure, and Gemini 4 Neon through its own. The exact figures, and the
+at xhigh (2026-11-28). Anthropic's, OpenAI's and xAI's models get a bar through their own or their
+lab's figure, Gemini 4 Neon through its own, and Gemini 4 Carbon and Hydrogen get a dashed one from
+an assumed figure. The exact figures, and the
 plan each uses, are in the table views on the summary page.
 
-Meta and the rest of Google are waiting on a measurement. The only Muse multipliers were taken on
+Meta and Gemini 4 Argon are waiting on a measurement. The only Muse multipliers were taken on
 Muse Spark 1.3 before Muse Wonder launched, they range from about 11x to 51x for the $50 plan
 depending on the source, and they do not carry over to Muse Wonder Full, which users report burns
-a plan's quota far faster and which has no API price to divide. Priors only assumes figures for
-Gemini 4 Carbon and Hydrogen (that they price like Gemini 3.8 Flash), so they get no bar. Adding a
-model is one line in `MODEL_PLANS` in `aa_costs.py`, and a lab one line in `PLANS`.
+a plan's quota far faster and which has no API price to divide. Gemini 4 Argon has no figure at all.
+Adding a model is one line in `MODEL_PLANS` in `aa_costs.py`, and a lab one line in `PLANS`.
 
 ### max (the Artificial Analysis default)
 
