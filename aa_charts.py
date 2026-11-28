@@ -42,7 +42,7 @@ from aa_common import (
     read_json,
     write_text,
 )
-from aa_costs import MODEL_PLANS, PLANS, plan_for
+from aa_costs import ASSUMED_PLANS, MODEL_PLANS, PLANS, is_assumed, plan_for
 from aa_variants import initial_models, release_of
 
 LEADERBOARD_URL = "https://artificialanalysis.ai/leaderboards/models"
@@ -51,6 +51,7 @@ TOP_N = 10
 NEUTRAL = "#898781"  # a lab the site gives no usable color
 THIN_COLOR = "#52514e"  # the cost bars: one neutral, since they are a measure, not a lab
 THIN_LABEL = "Cost of one full index run on a subscription (right axis)"
+ASSUMED_LABEL = "Cost from an assumed figure (dashed)"
 
 # Geometry of one chart, in SVG user units. The plot starts lower when the legend wraps.
 W, LEFT, RIGHT = 760, 128, 24
@@ -110,6 +111,7 @@ class Cost:
     api: float  # one full index run at API prices, USD
     sub: float  # the same run paid from the lab's subscription, USD
     plan: str
+    assumed: bool = False  # the multiplier is an assumption, not a measurement
 
 
 # --- reading the leaderboard -------------------------------------------------
@@ -288,7 +290,7 @@ def subscription_cost(e: Entry, runs: dict[str, float]) -> Cost | None:
     api = runs.get(e.slug)
     if plan is None or api is None:
         return None
-    return Cost(api, api / plan[1], plan[0])
+    return Cost(api, api / plan[1], plan[0], is_assumed(e.lab, e.release))
 
 
 def wanted_slugs(boards: dict[str, list[Entry]]) -> list[str]:
@@ -344,16 +346,22 @@ def footnote(grade: str, entries: list[Entry]) -> str:
 
 
 def legend_items(
-    entries: list[Entry], thin_label: str | None = None, extra: tuple[tuple[str, str, int], ...] = ()
+    entries: list[Entry],
+    thin_label: str | None = None,
+    extra: tuple[tuple[str, str, int], ...] = (),
+    assumed: bool = False,
 ) -> tuple[list[tuple[float, int, str, str, int]], int]:
     """One swatch per lab in the chart, in rank order, then any ``extra`` keys and the cost bar's
-    key, wrapped to the chart width. Returns ``([(x, row, fill, name, swatch_width), ...], row_count)``."""
+    key (and, with ``assumed``, the outlined key for assumed figures), wrapped to the chart width.
+    Returns ``([(x, row, fill, name, swatch_width), ...], row_count)``."""
     labs: dict[str, str] = {}
     for e in entries:
         labs.setdefault(e.lab or "Unknown", e.color)
     keys = [(name, color, 10) for name, color in labs.items()] + list(extra)
     if thin_label:
         keys.append((thin_label, THIN_COLOR, THIN_BAR // 2))
+        if assumed:
+            keys.append((ASSUMED_LABEL, "none", THIN_BAR // 2))
     items, x, row = [], 24.0, 0
     for name, color, swatch in keys:
         width = 16 + len(name) * 6.6
@@ -362,6 +370,22 @@ def legend_items(
         items.append((x, row, color, name, swatch))
         x += width + 20
     return items, row + 1
+
+
+def _swatch(x: float, y: float, width: int, fill: str) -> str:
+    if fill == "none":  # the assumed-figure key: an outline, like its bars
+        return f'<rect x="{x + 0.5:.1f}" y="{y + 0.5}" width="{width - 1}" height="9" rx="2" {ASSUMED_STYLE}/>'
+    return f'<rect x="{x:.1f}" y="{y}" width="{width}" height="10" rx="2" fill="{fill}"/>'
+
+
+ASSUMED_STYLE = f'fill="#ffffff" stroke="{THIN_COLOR}" stroke-width="1" stroke-dasharray="2 1.5"'
+
+
+def _cost_bar(x: float, top: float, base: float, c: "Cost") -> str:
+    """The thin cost bar: solid for a measured figure, a dashed outline for an assumed one."""
+    if c.assumed:
+        return f'<path {ASSUMED_STYLE} d="{_column(x + 0.5, THIN_BAR - 1, top + 0.5, base)}"/>'
+    return f'<path fill="{THIN_COLOR}" d="{_column(x, THIN_BAR, top, base)}"/>'
 
 
 def _scale(top_score: float) -> tuple[int, int]:
@@ -391,7 +415,7 @@ def render_svg(
     costs = [subscription_cost(e, runs or {}) for e in entries]
     thin = axis is not None and any(costs)
     right = RIGHT_AXIS if thin else RIGHT
-    legend, rows = legend_items(entries, THIN_LABEL if thin else None)
+    legend, rows = legend_items(entries, THIN_LABEL if thin else None, assumed=any(c and c.assumed for c in costs))
     plot_top = TOP + LEGEND_ROW * (rows - 1)
     base = plot_top + PLOT_H
     height = base + LABEL_BAND
@@ -422,7 +446,7 @@ def render_svg(
 
     for x, row, fill, name, swatch in legend:
         y = LEGEND_ROW * row
-        out.append(f'<rect x="{x:.1f}" y="{64 + y}" width="{swatch}" height="10" rx="2" fill="{fill}"/>')
+        out.append(_swatch(x, 64 + y, swatch, fill))
         out.append(f'<text class="legend" x="{x + 16:.1f}" y="{73 + y}">{_esc(name)}</text>')
 
     for t in range(0, ymax + 1, step):
@@ -448,7 +472,7 @@ def render_svg(
         if thin and c:
             tip += f" · one full index run costs {usd(c.sub)} on {c.plan} ({usd(c.api)} at API prices)"
             cost_top = base - c.sub / axis[1] * PLOT_H
-            shapes += f'<path fill="{THIN_COLOR}" d="{_column(left_edge + bar_w + BAR_GAP, THIN_BAR, cost_top, base)}"/>'
+            shapes += _cost_bar(left_edge + bar_w + BAR_GAP, cost_top, base, c)
         out.append(
             f"<g><title>{_esc(tip)}</title>"
             f'<rect x="{slot_x:.1f}" y="{plot_top}" width="{slot:.1f}" height="{PLOT_H}" fill="transparent"/>'
@@ -522,7 +546,7 @@ def render_pairs_svg(
     tmax = _nice(max(t["e2e_s"] for t in times if t))[1] if timed else 0
     right = RIGHT_AXIS if thin else RIGHT
     keys = [(NEXT_KEY, tint(THIN_COLOR), 10)] + ([(TIME_LABEL, TIME_COLOR, TIME_BAR)] if timed else [])
-    legend, rows = legend_items(entries, THIN_LABEL if thin else None, tuple(keys))
+    legend, rows = legend_items(entries, THIN_LABEL if thin else None, tuple(keys), any(c and c.assumed for c in costs))
     plot_top = TOP + LEGEND_ROW * (rows - 1)
     base = plot_top + PLOT_H
     height = base + LABEL_BAND
@@ -549,7 +573,7 @@ def render_pairs_svg(
     ]
     for x, row, fill, name, swatch in legend:
         y = LEGEND_ROW * row
-        out.append(f'<rect x="{x:.1f}" y="{64 + y}" width="{swatch}" height="10" rx="2" fill="{fill}"/>')
+        out.append(_swatch(x, 64 + y, swatch, fill))
         out.append(f'<text class="legend" x="{x + 16:.1f}" y="{73 + y}">{_esc(name)}</text>')
     for t in range(0, ymax + 1, step):
         y = base - t / ymax * PLOT_H
@@ -576,7 +600,7 @@ def render_pairs_svg(
             if c:
                 tip += f" · one full index run costs {usd(c.sub)} on {c.plan} ({usd(c.api)} at API prices)"
                 cost_top = base - c.sub / axis[1] * PLOT_H
-                shapes += f'<path fill="{THIN_COLOR}" d="{_column(x, THIN_BAR, cost_top, base)}"/>'
+                shapes += _cost_bar(x, cost_top, base, c)
             x += THIN_BAR + BAR_GAP
         if timed and t:
             tip += f" · {speed_text(t)}"
@@ -645,6 +669,9 @@ def render_summary(
     per_model = ", ".join(
         f"{names[r]}: {plan} {mult:g}x" for r, (plan, mult) in MODEL_PLANS.items() if r in shown
     )
+    assumed_names = " and ".join(
+        f"{names[r]} ({mult:g}x)" for r, (_, mult) in ASSUMED_PLANS.items() if r in shown and r not in MODEL_PLANS
+    )
     sections = []
     for grade, rows in boards.items():
         cells = []
@@ -698,9 +725,9 @@ gives than API list prices. Where there is a measured figure for the model itsel
 <a href="https://github.com/Fei-Craft/real-api-pricing">Real API Pricing</a>'s measured plan
 allowances{f" ({_esc(per_model)})" if per_model else ""}. Otherwise it is the lab's figure as measured by
 <a href="https://x.com/PawelHuryn/status/2107780775558979757">Paweł Huryn</a> ({_esc(plans)}).
-Only models with a measured multiplier get a bar. The per-model figures assume a coding agent's
-token mix, mostly cache reads, and both are estimates, so treat the bars as rough. The table views
-give the exact figures and the plan each one uses.</p>
+{f"Priors only assumes a figure for {_esc(assumed_names)}, so their bars are dashed outlines, not solid. " if assumed_names else ""}The per-model figures assume a coding agent's
+token mix, mostly cache reads, and all of these are estimates, so treat the bars as rough. The
+table views give the exact figures and the plan each one uses.</p>
 <p class="muted">Charts for: {" · ".join(f'<a href="#{g}">{g}</a>' for g in boards)}{' · <a href="#step-down">best model one level down</a>' if pairs else ""}{' · <a href="#coding-agents">coding agents</a>' if coding_section else ""}.
 Links at: {views} · <a href="bookmark.html">bookmark</a></p>
 {chr(10).join(sections)}

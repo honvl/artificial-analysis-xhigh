@@ -48,27 +48,47 @@ PLANS: dict[str, tuple[str, float]] = {
 # that, both at Priors' agentic-coding token mix (97% cache reads, 2.5% input, 0.5% output).
 # Fable 5.2 comes from a reading of the weekly limit it shares with Opus (Theo,
 # https://x.com/theo/status/2119960608816988596): it burns that limit 2.4x as fast as Opus.
-# Left out on purpose: Priors' "assumed" entries (Gemini 4 Carbon and Hydrogen, assumed to price
-# like Gemini 3.8 Flash), which are guesses, not measurements; and readings only on a third-party
-# plan, not the lab's own (GPT-6.1 Terra, read only on Devin Max at 2.3x), which would price the
-# model by what is missing from the data. A model not listed falls back to its lab in PLANS.
-# Confidence as Priors gives it is in the comment.
+# Left out on purpose: readings only on a third-party plan, not the lab's own (GPT-6.1 Terra,
+# read only on Devin Max at 2.3x), which would price the model by what is missing from the data.
+# Priors' "assumed" entries are in ASSUMED_PLANS below instead. A model not listed falls back to
+# its lab in PLANS. Confidence as Priors gives it is in the comment.
 MODEL_PLANS: dict[str, tuple[str, float]] = {
     "claude-fable-5-2": ("Claude Ultra", 27.2),  # medium, 2026-11-11
     "claude-opus-5-5": ("Claude Max 5x", 53.9),  # medium, 2026-09-29..10-03
     "claude-sonnet-5-5": ("Claude Max 5x", 53.9),  # low
     "claude-haiku-5-5": ("Claude Max 5x", 43.7),  # low
-    "gpt-6-2-astra": ("ChatGPT Pro 10x", 15.3),  # high, 2026-11-27
-    "gpt-6-2-sol": ("ChatGPT Pro 10x", 19.4),  # high, 2026-11-27
+    # OpenAI fixed a billing mistake on 2026-11-26 that had discounted GPT-6.2 Astra and Sol on its
+    # plans: the same work now reaches the limits 40% faster (Tibo Sottiaux,
+    # https://x.com/thsottiaux/status/2125784147889393806). Priors' Sol reading moved with it on
+    # 2026-11-27 (29.9x -> 19.4x, a token 1.54x as dear), so it is used as is. Its Astra reading did
+    # not (15.0x -> 15.3x), so the fix is applied here: 15.3 / 1.4.
+    "gpt-6-2-astra": ("ChatGPT Pro 10x", 10.9),  # Priors 15.3x (high, 2026-11-27), adjusted for the fix
+    "gpt-6-2-sol": ("ChatGPT Pro 10x", 19.4),  # high, 2026-11-27, after the fix
     "gpt-6-luna": ("ChatGPT Pro 10x", 13.5),  # medium
     "gemini-4-neon": ("Google AI Ultra 20x", 48.0),  # preliminary, 2026-11-18
     "grok-4-7": ("X Ultra", 20.2),  # low, 2026-09-22
 }
 
 
+# Model -> (plan, multiplier) that Priors assumes rather than measures: Gemini 4 Carbon and
+# Hydrogen on Google AI Pro, taken to cost what Gemini 3.8 Flash costs per token there
+# ($0.00638 per million at the mix above), so the multiplier is just the model's list price over
+# that. Used only when there is no measured figure, and drawn as an outlined bar, not a solid one.
+ASSUMED_PLANS: dict[str, tuple[str, float]] = {
+    "gemini-4-carbon": ("Google AI Pro, assumed", 61.8),  # list $4 / $20 / $0.20 cached
+    "gemini-4-hydrogen": ("Google AI Pro, assumed", 23.2),  # list $1.50 / $7.50 / $0.075 cached
+}
+
+
 def plan_for(lab: str, release: str) -> tuple[str, float] | None:
-    """The plan and multiplier for a model: its own measured figure, else its lab's, else None."""
-    return MODEL_PLANS.get(release) or PLANS.get(lab)
+    """The plan and multiplier for a model: its own measured figure, else its lab's, else an
+    assumed figure for the model, else None."""
+    return MODEL_PLANS.get(release) or PLANS.get(lab) or ASSUMED_PLANS.get(release)
+
+
+def is_assumed(lab: str, release: str) -> bool:
+    """True when the model's figure is an assumption, not a measurement."""
+    return release not in MODEL_PLANS and lab not in PLANS and release in ASSUMED_PLANS
 
 Fetcher = Callable[[str], str]
 

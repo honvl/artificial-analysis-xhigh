@@ -556,6 +556,25 @@ class Output(unittest.TestCase):
         self.assertNotIn("Claude Opus 5.5: Claude Max 5x", page)  # only the models on the charts are listed
         self.assertIn("Paweł Huryn", page)  # still credited for the lab fallback
 
+    def test_an_assumed_figure_is_an_outlined_bar_with_its_own_key(self):
+        carbon = ch.Entry("carbon", "Gemini 4 Carbon (High)", "Gemini 4 Carbon", "Google", "#34a853", 60.1, "high",
+                          "gemini-4-carbon")
+        neon = ch.Entry("neon", "Gemini 4 Neon (Xhigh)", "Gemini 4 Neon", "Google", "#34a853", 61.5, "xhigh", "gemini-4-neon")
+        runs = {"carbon": 6180.0, "neon": 4800.0}
+        c = ch.subscription_cost(carbon, runs)
+        self.assertEqual((c.plan, c.assumed), ("Google AI Pro, assumed", True))
+        self.assertAlmostEqual(c.sub, 100.0)
+        self.assertFalse(ch.subscription_cost(neon, runs).assumed)
+        svg = ch.render_svg("max", [neon, carbon], runs, (100, 200))
+        ET.fromstring(svg)
+        self.assertEqual(svg.count('stroke-dasharray="2 1.5"'), 2)  # the bar and its legend key
+        self.assertIn(ch.ASSUMED_LABEL, svg)
+        self.assertIn("on Google AI Pro, assumed", svg)  # said in the tooltip too
+        plain = ch.render_svg("max", [neon], runs, (100, 200))
+        self.assertNotIn(ch.ASSUMED_LABEL, plain)  # no key when nothing is assumed
+        page = ch.render_summary({"max": [neon, carbon]}, "T", runs)
+        self.assertIn("Priors only assumes a figure for Gemini 4 Carbon (61.8x)", page)
+
     def test_no_runs_means_plain_charts(self):
         with tempfile.TemporaryDirectory() as tmp:
             out = Path(tmp)
