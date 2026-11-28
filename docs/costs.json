@@ -168,6 +168,20 @@
       "e2e_s": null,
       "fetched": "2026-11-12"
     },
+    "gemini-4-neon": {
+      "usd": 7787.91,
+      "ttfat_s": null,
+      "tps": null,
+      "e2e_s": null,
+      "fetched": "2026-11-28"
+    },
+    "gemini-4-neon-high": {
+      "usd": 3694.62,
+      "ttfat_s": null,
+      "tps": null,
+      "e2e_s": null,
+      "fetched": "2026-11-28"
+    },
     "gemini-4-neon-medium": {
       "usd": 1865.54,
       "ttfat_s": null,
