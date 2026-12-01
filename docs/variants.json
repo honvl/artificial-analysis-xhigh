@@ -1,7 +1,7 @@
 {
   "releases": {
     "claude-fable-5-2": {
-      "fetched": "2026-11-30",
+      "fetched": "2026-12-01",
       "variants": [
         {
           "id": "593f2d23-247b-41c9-a679-cebd225f0a9a",
@@ -31,7 +31,7 @@
       ]
     },
     "claude-haiku-5-5": {
-      "fetched": "2026-11-30",
+      "fetched": "2026-12-01",
       "variants": [
         {
           "id": "7d064a11-6e78-4030-b535-cdf940615041",
@@ -61,7 +61,7 @@
       ]
     },
     "claude-opus-5-5": {
-      "fetched": "2026-11-30",
+      "fetched": "2026-12-01",
       "variants": [
         {
           "id": "2f3c4dc9-a450-4303-8697-0237257cf08f",
@@ -91,7 +91,7 @@
       ]
     },
     "claude-sonnet-5-5": {
-      "fetched": "2026-11-30",
+      "fetched": "2026-12-01",
       "variants": [
         {
           "id": "b171d979-5ec1-45de-b8b9-db1ee65e77ec",
@@ -121,7 +121,7 @@
       ]
     },
     "deepseek-v4-1-flash-1017": {
-      "fetched": "2026-11-30",
+      "fetched": "2026-12-01",
       "variants": [
         {
           "id": "f151fd0b-2139-40cf-a3ec-995e8cedc592",
@@ -141,7 +141,7 @@
       ]
     },
     "gemini-4-argon": {
-      "fetched": "2026-11-30",
+      "fetched": "2026-12-01",
       "variants": [
         {
           "id": "d366dfa1-d940-4788-aa73-d298c45699b3",
@@ -156,7 +156,7 @@
       ]
     },
     "gemini-4-carbon": {
-      "fetched": "2026-11-30",
+      "fetched": "2026-12-01",
       "variants": [
         {
           "id": "909ed0ba-bcc5-4f38-8162-08a4e187a772",
@@ -176,7 +176,7 @@
       ]
     },
     "gemini-4-hydrogen": {
-      "fetched": "2026-11-30",
+      "fetched": "2026-12-01",
       "variants": [
         {
           "id": "dad0e3b1-e3e7-477a-99f9-c14457a91114",
@@ -201,7 +201,7 @@
       ]
     },
     "gemini-4-neon": {
-      "fetched": "2026-11-30",
+      "fetched": "2026-12-01",
       "variants": [
         {
           "id": "7c667f2d-0149-4eb1-864c-7e66c166ad88",
@@ -226,7 +226,7 @@
       ]
     },
     "glm-5-3": {
-      "fetched": "2026-11-30",
+      "fetched": "2026-12-01",
       "variants": [
         {
           "id": "cd684ea4-b475-4269-b001-d469d06d8a7a",
@@ -241,7 +241,7 @@
       ]
     },
     "gpt-6-1-terra": {
-      "fetched": "2026-11-30",
+      "fetched": "2026-12-01",
       "variants": [
         {
           "id": "b0c462cf-f2d0-4126-9434-28db9502219f",
@@ -276,7 +276,7 @@
       ]
     },
     "gpt-6-2-astra": {
-      "fetched": "2026-11-30",
+      "fetched": "2026-12-01",
       "variants": [
         {
           "id": "75c1b0b8-9db3-4c7e-95be-d74e59defee4",
@@ -306,7 +306,7 @@
       ]
     },
     "gpt-6-2-sol": {
-      "fetched": "2026-11-30",
+      "fetched": "2026-12-01",
       "variants": [
         {
           "id": "a1a84b18-e8c9-48fb-8e04-6003bd9f6ff4",
@@ -336,7 +336,7 @@
       ]
     },
     "gpt-6-luna": {
-      "fetched": "2026-11-30",
+      "fetched": "2026-12-01",
       "variants": [
         {
           "id": "6fb13851-40ce-4bda-ad3f-6b38e0c5daa7",
@@ -371,7 +371,7 @@
       ]
     },
     "grok-4-7": {
-      "fetched": "2026-11-30",
+      "fetched": "2026-12-01",
       "variants": [
         {
           "id": "59627802-1546-422c-9a65-65b61c022d36",
@@ -391,7 +391,7 @@
       ]
     },
     "mistral-large-4": {
-      "fetched": "2026-11-30",
+      "fetched": "2026-12-01",
       "variants": [
         {
           "id": "ea5019ae-b0b7-49a5-80b3-0e584807af0f",
@@ -406,7 +406,7 @@
       ]
     },
     "muse-ember": {
-      "fetched": "2026-11-30",
+      "fetched": "2026-12-01",
       "variants": [
         {
           "id": "dbf63365-127f-41ee-9e51-81173adb3502",
@@ -421,7 +421,7 @@
       ]
     },
     "muse-wonder": {
-      "fetched": "2026-11-30",
+      "fetched": "2026-12-01",
       "variants": [
         {
           "id": "ff2f3f3d-783f-4e27-8a39-47237501a313",
@@ -436,7 +436,7 @@
       ]
     },
     "muse-wonder-full": {
-      "fetched": "2026-11-30",
+      "fetched": "2026-12-01",
       "variants": [
         {
           "id": "e994a6e0-d36b-4dab-8ae1-c1b469e4d9e2",
@@ -446,7 +446,7 @@
       ]
     },
     "qwen3-8-27b": {
-      "fetched": "2026-11-30",
+      "fetched": "2026-12-01",
       "variants": [
         {
           "id": "b01dee41-c62b-48ed-8d16-984adc405e5c",
