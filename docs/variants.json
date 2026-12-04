@@ -240,6 +240,16 @@
         }
       ]
     },
+    "glm-5-4": {
+      "fetched": "2026-12-04",
+      "variants": [
+        {
+          "id": "fb2872e1-cd16-4f4d-8ef1-fcd7682ec0b5",
+          "slug": "glm-5-4",
+          "name": "GLM-5.4 (Max)"
+        }
+      ]
+    },
     "gpt-6-1-terra": {
       "fetched": "2026-12-04",
       "variants": [
