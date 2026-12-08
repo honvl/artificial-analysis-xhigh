@@ -450,6 +450,16 @@
         }
       ]
     },
+    "muse-ember-1-1": {
+      "fetched": "2026-12-08",
+      "variants": [
+        {
+          "id": "77d3633a-0341-4326-965b-6dd3fc23cb55",
+          "slug": "muse-ember-1-1",
+          "name": "Muse Ember 1.1 (Max)"
+        }
+      ]
+    },
     "muse-wonder": {
       "fetched": "2026-12-08",
       "variants": [
