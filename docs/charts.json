@@ -1,5 +1,5 @@
 {
-  "changed_at": "2026-11-28 06:28 UTC",
+  "changed_at": "2026-12-10 09:45 UTC",
   "grades": {
     "max": [
       {
@@ -342,6 +342,15 @@
         "full_run_subscription": null
       },
       {
+        "name": "MiniMax-M4 (Medium)",
+        "lab": "MiniMax",
+        "color": "#eb3568",
+        "effort": "medium",
+        "score": 41.3,
+        "full_run_api": null,
+        "full_run_subscription": null
+      },
+      {
         "name": "Gemini 4 Hydrogen (Medium)",
         "lab": "Google",
         "color": "#34a853",
@@ -358,15 +367,6 @@
         "score": 38.1,
         "full_run_api": 190.36,
         "full_run_subscription": 18.57
-      },
-      {
-        "name": "Grok 4.7 (Low)",
-        "lab": "SpaceXAI",
-        "color": "#736cd3",
-        "effort": "low",
-        "score": 31.1,
-        "full_run_api": 2168.65,
-        "full_run_subscription": 107.36
       }
     ]
   },
