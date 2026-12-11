@@ -1,5 +1,5 @@
 {
-  "changed_at": "2026-12-10 09:45 UTC",
+  "changed_at": "2026-12-11 05:56 UTC",
   "grades": {
     "max": [
       {
@@ -509,6 +509,16 @@
       "wall_sec": 1506.7
     },
     {
+      "label": "GitHub Copilot - MAI Code 2.1 (Max)",
+      "agent": "GitHub Copilot",
+      "model": "MAI Code 2.1 (Max)",
+      "lab": "Microsoft",
+      "color": "#0078d5",
+      "score": 53.5,
+      "cost_usd": 0.52,
+      "wall_sec": 2232.7
+    },
+    {
       "label": "Kimi Code CLI - Kimi K3.1 Pro",
       "agent": "Kimi Code CLI",
       "model": "Kimi K3.1 Pro",
@@ -559,5 +569,5 @@
       "wall_sec": 1466.6
     }
   ],
-  "coding_changed_at": "2026-11-28 05:47 UTC"
+  "coding_changed_at": "2026-12-11 05:56 UTC"
 }
