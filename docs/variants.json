@@ -355,6 +355,41 @@
         }
       ]
     },
+    "gpt-6-3-astra": {
+      "fetched": "2026-12-11",
+      "variants": [
+        {
+          "id": "3fcc54ac-145a-4c15-8d8b-59728c07c526",
+          "slug": "gpt-6-3-astra-persistent",
+          "name": "GPT-6.3 Astra (Persistent)"
+        },
+        {
+          "id": "1bb40beb-8574-4b7a-94ed-501ebca201d2",
+          "slug": "gpt-6-3-astra",
+          "name": "GPT-6.3 Astra (Max)"
+        },
+        {
+          "id": "259b56fc-e0f5-47e6-9021-6ee474af7520",
+          "slug": "gpt-6-3-astra-xhigh",
+          "name": "GPT-6.3 Astra (Xhigh)"
+        },
+        {
+          "id": "76111b32-7646-4ecc-8b47-441b4cac4103",
+          "slug": "gpt-6-3-astra-high",
+          "name": "GPT-6.3 Astra (High)"
+        },
+        {
+          "id": "8bab92b8-d8af-4816-acd1-0e8620b7612c",
+          "slug": "gpt-6-3-astra-medium",
+          "name": "GPT-6.3 Astra (Medium)"
+        },
+        {
+          "id": "0d39b2e4-5c40-4357-a086-3e13895cfadc",
+          "slug": "gpt-6-3-astra-low",
+          "name": "GPT-6.3 Astra (Low)"
+        }
+      ]
+    },
     "gpt-6-luna": {
       "fetched": "2026-12-11",
       "variants": [

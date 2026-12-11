@@ -315,6 +315,34 @@
       "e2e_s": null,
       "fetched": "2026-12-05"
     },
+    "gpt-6-3-astra": {
+      "usd": 5799.8,
+      "ttfat_s": null,
+      "tps": null,
+      "e2e_s": null,
+      "fetched": "2026-12-11"
+    },
+    "gpt-6-3-astra-high": {
+      "usd": 1937.18,
+      "ttfat_s": null,
+      "tps": null,
+      "e2e_s": null,
+      "fetched": "2026-12-11"
+    },
+    "gpt-6-3-astra-medium": {
+      "usd": 1145.49,
+      "ttfat_s": null,
+      "tps": null,
+      "e2e_s": null,
+      "fetched": "2026-12-11"
+    },
+    "gpt-6-3-astra-xhigh": {
+      "usd": 2716.37,
+      "ttfat_s": null,
+      "tps": null,
+      "e2e_s": null,
+      "fetched": "2026-12-11"
+    },
     "gpt-6-astra": {
       "usd": 5661.18,
       "ttfat_s": null,

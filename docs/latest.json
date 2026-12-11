@@ -1,12 +1,16 @@
 {
   "level": "xhigh",
-  "url": "https://artificialanalysis.ai/models?models=minimax-m4-xhigh%2Cclaude-opus-5-5-xhigh%2Cclaude-fable-5-2-xhigh%2Cgrok-4-7%2Ckimi-k3-1-pro%2Creflection-beam%2Cgpt-6-luna-xhigh%2Cgpt-6-2-astra-xhigh%2Cling-3-2-flash%2Cmuse-ember-1-1%2Cgemini-4-neon%2Cclaude-haiku-5-5-xhigh%2Cgemini-4-carbon%2Cgpt-6-2-sol-xhigh%2Cgpt-6-1-terra-xhigh%2Cclaude-sonnet-5-5-xhigh%2Ck2-horizon-375b-a23b%2Csolar-mini-4-5%2Camazon-ergo%2Ctencent-hy4%2Cgemini-4-hydrogen%2Cqwen4-35b-a3b%2Cnemotron-3-5-super-vl%2Cinkling-2-small%2Cmuse-wonder-full%2Cmistral-large-4%2Cdeepseek-v4-1-flash-1017%2Cglm-5-4%2Cqwen4-max%2Cmuse-wonder",
-  "changed_at": "2026-12-10 09:45 UTC",
+  "url": "https://artificialanalysis.ai/models?models=minimax-m4-xhigh%2Cgpt-6-3-astra-xhigh%2Cclaude-opus-5-5-xhigh%2Cclaude-fable-5-2-xhigh%2Cgrok-4-7%2Ckimi-k3-1-pro%2Creflection-beam%2Cgpt-6-luna-xhigh%2Cling-3-2-flash%2Cmuse-ember-1-1%2Cgemini-4-neon%2Cclaude-haiku-5-5-xhigh%2Cgemini-4-carbon%2Cgpt-6-2-sol-xhigh%2Cgpt-6-1-terra-xhigh%2Cclaude-sonnet-5-5-xhigh%2Ck2-horizon-375b-a23b%2Csolar-mini-4-5%2Camazon-ergo%2Ctencent-hy4%2Cgemini-4-hydrogen%2Cqwen4-35b-a3b%2Cnemotron-3-5-super-vl%2Cinkling-2-small%2Cmuse-wonder-full%2Cmistral-large-4%2Cdeepseek-v4-1-flash-1017%2Cglm-5-4%2Cqwen4-max%2Cmuse-wonder",
+  "changed_at": "2026-12-11 23:39 UTC",
   "source": "https://artificialanalysis.ai/models",
   "swapped": [
     {
       "from": "MiniMax-M4 (Max)",
       "to": "MiniMax-M4 (Xhigh)"
+    },
+    {
+      "from": "GPT-6.3 Astra (Max)",
+      "to": "GPT-6.3 Astra (Xhigh)"
     },
     {
       "from": "Claude Opus 5.5 (Max, Default Fallback)",
@@ -19,10 +23,6 @@
     {
       "from": "GPT-6 Luna (Max)",
       "to": "GPT-6 Luna (Xhigh)"
-    },
-    {
-      "from": "GPT-6.2 Astra (Max)",
-      "to": "GPT-6.2 Astra (Xhigh)"
     },
     {
       "from": "Claude Haiku 5.5 (Max)",
