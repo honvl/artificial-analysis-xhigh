@@ -1,7 +1,7 @@
 {
   "level": "medium",
-  "url": "https://artificialanalysis.ai/models?models=minimax-m4-medium%2Cgpt-6-3-astra-medium%2Cclaude-opus-5-5-medium%2Cclaude-fable-5-2-medium%2Cgrok-4-7%2Ckimi-k3-1-pro%2Creflection-beam%2Cgpt-6-luna-medium%2Cling-3-2-flash%2Cmuse-ember-1-1%2Cgemini-4-neon-medium%2Cclaude-haiku-5-5-medium%2Cdeepseek-v4-1-flash%2Cgemini-4-carbon-medium%2Cgpt-6-2-sol-medium%2Cgpt-6-1-terra-medium%2Cclaude-sonnet-5-5-medium%2Ck2-horizon-375b-a23b%2Csolar-mini-4-5%2Camazon-ergo%2Ctencent-hy4%2Cgemini-4-hydrogen-medium%2Cqwen4-35b-a3b%2Cnemotron-3-5-super-vl%2Cinkling-2-small%2Cmuse-wonder-full%2Cmistral-large-4-medium%2Cglm-5-4%2Cqwen4-max%2Cmuse-wonder",
-  "changed_at": "2026-12-16 05:58 UTC",
+  "url": "https://artificialanalysis.ai/models?models=minimax-m4-medium%2Cgpt-6-3-astra-medium%2Cclaude-opus-5-5-medium%2Cmistral-5-0-flash%2Cclaude-fable-5-2-medium%2Cgrok-4-7%2Ckimi-k3-1-pro%2Creflection-beam%2Cgpt-6-luna-medium%2Cling-3-2-flash%2Cmuse-ember-1-1%2Cgemini-4-neon-medium%2Cclaude-haiku-5-5-medium%2Cdeepseek-v4-1-flash%2Cgemini-4-carbon-medium%2Cgpt-6-2-sol-medium%2Cgpt-6-1-terra-medium%2Cclaude-sonnet-5-5-medium%2Ck2-horizon-375b-a23b%2Csolar-mini-4-5%2Camazon-ergo%2Ctencent-hy4%2Cgemini-4-hydrogen-medium%2Cqwen4-35b-a3b%2Cnemotron-3-5-super-vl%2Cinkling-2-small%2Cmuse-wonder-full%2Cglm-5-4%2Cqwen4-max%2Cmuse-wonder",
+  "changed_at": "2026-12-17 19:46 UTC",
   "source": "https://artificialanalysis.ai/models",
   "swapped": [
     {
@@ -51,13 +51,10 @@
     {
       "from": "Gemini 4 Hydrogen (Xhigh)",
       "to": "Gemini 4 Hydrogen (Medium)"
-    },
-    {
-      "from": "Mistral Large 4 (High)",
-      "to": "Mistral Large 4 (Medium)"
     }
   ],
   "unmatched": [
+    "Mistral 5 Flash (Max)",
     "Grok 4.7 (Xhigh)",
     "Muse Ember 1.1 (Max)",
     "DeepSeek V4.1 Flash 1214 (Max)",

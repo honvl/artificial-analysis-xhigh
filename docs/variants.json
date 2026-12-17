@@ -485,6 +485,16 @@
         }
       ]
     },
+    "mistral-5-0-flash": {
+      "fetched": "2026-12-17",
+      "variants": [
+        {
+          "id": "44cb7922-27b5-4333-b054-108e6178a519",
+          "slug": "mistral-5-0-flash",
+          "name": "Mistral 5 Flash (Max)"
+        }
+      ]
+    },
     "mistral-large-4": {
       "fetched": "2026-12-17",
       "variants": [
