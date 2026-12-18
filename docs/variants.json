@@ -235,6 +235,36 @@
         }
       ]
     },
+    "gemini-helium": {
+      "fetched": "2026-12-18",
+      "variants": [
+        {
+          "id": "ea1d8234-bcd1-4106-98dd-e0cc5570011d",
+          "slug": "gemini-helium",
+          "name": "Gemini Helium (Xhigh)"
+        },
+        {
+          "id": "2d6fe409-b577-4a78-9a14-1945c8bb47ce",
+          "slug": "gemini-helium-high",
+          "name": "Gemini Helium (High)"
+        },
+        {
+          "id": "93e0c33d-1f89-4533-897a-0ec4a428eabc",
+          "slug": "gemini-helium-medium",
+          "name": "Gemini Helium (Medium)"
+        },
+        {
+          "id": "497fca04-bd63-40c4-a28f-346bbe8d57fe",
+          "slug": "gemini-helium-low",
+          "name": "Gemini Helium (Low)"
+        },
+        {
+          "id": "a862575e-913e-4fa0-b3db-910544ed70bc",
+          "slug": "gemini-helium-minimal",
+          "name": "Gemini Helium (Minimal)"
+        }
+      ]
+    },
     "glm-5-3": {
       "fetched": "2026-12-01",
       "variants": [
