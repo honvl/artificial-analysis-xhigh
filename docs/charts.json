@@ -1,5 +1,5 @@
 {
-  "changed_at": "2026-12-17 19:46 UTC",
+  "changed_at": "2026-12-18 00:42 UTC",
   "grades": {
     "max": [
       {
@@ -544,9 +544,9 @@
       "model": "Mistral 5 Flash (Max)",
       "lab": "Mistral",
       "color": "#f32e02",
-      "score": 42.8,
-      "cost_usd": 0.69,
-      "wall_sec": 2277.3
+      "score": 43.1,
+      "cost_usd": 0.67,
+      "wall_sec": 1815.1
     },
     {
       "label": "Grok Build - Grok 4.7 (Xhigh)",
@@ -569,5 +569,5 @@
       "wall_sec": 1466.6
     }
   ],
-  "coding_changed_at": "2026-12-17 19:46 UTC"
+  "coding_changed_at": "2026-12-18 00:42 UTC"
 }
