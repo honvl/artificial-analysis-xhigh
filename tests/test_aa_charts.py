@@ -546,34 +546,34 @@ class Output(unittest.TestCase):
         e = ch.Entry("fab", "Claude Fable 5.2 (Max, Default Fallback)", "Claude Fable 5.2", "Anthropic", "#cc785c", 64.8,
                      "max", "claude-fable-5-2")
         g = ch.Entry("neon", "Gemini 4 Neon (Xhigh)", "Gemini 4 Neon", "Google", "#34a853", 61.5, "xhigh", "gemini-4-neon")
-        runs = {"fab": 2720.0, "neon": 4800.0}
-        self.assertEqual(ch.subscription_cost(e, runs), ch.Cost(2720.0, 100.0, "Claude Ultra"))
+        runs = {"fab": 1230.0, "neon": 5220.0}
+        self.assertEqual(ch.subscription_cost(e, runs), ch.Cost(1230.0, 100.0, "Claude Max 5x"))
         self.assertAlmostEqual(ch.subscription_cost(g, runs).sub, 100.0)  # Google gets a bar through its model
         self.assertEqual(ch.wanted_slugs({"max": [e, g]}), ["fab", "neon"])
         page = ch.render_summary({"max": [e, g]}, "T", runs)
         self.assertIn("Adam Holter", page)
-        self.assertIn("Claude Fable 5.2: Claude Ultra 27.2x", page)
-        self.assertNotIn("Claude Opus 5.5: Claude Max 5x", page)  # only the models on the charts are listed
+        self.assertIn("Claude Fable 5.2: Claude Max 5x 12.3x", page)
+        self.assertNotIn("Claude Opus 5.5: Claude Pro", page)  # only the models on the charts are listed
         self.assertIn("Paweł Huryn", page)  # still credited for the lab fallback
 
     def test_an_assumed_figure_is_an_outlined_bar_with_its_own_key(self):
-        carbon = ch.Entry("carbon", "Gemini 4 Carbon (High)", "Gemini 4 Carbon", "Google", "#34a853", 60.1, "high",
-                          "gemini-4-carbon")
+        argon = ch.Entry("argon", "Gemini 4 Argon (High)", "Gemini 4 Argon", "Google", "#34a853", 52.6, "high",
+                         "gemini-4-argon")
         neon = ch.Entry("neon", "Gemini 4 Neon (Xhigh)", "Gemini 4 Neon", "Google", "#34a853", 61.5, "xhigh", "gemini-4-neon")
-        runs = {"carbon": 6180.0, "neon": 4800.0}
-        c = ch.subscription_cost(carbon, runs)
-        self.assertEqual((c.plan, c.assumed), ("Google AI Pro, assumed", True))
+        runs = {"argon": 1740.0, "neon": 4800.0}
+        c = ch.subscription_cost(argon, runs)
+        self.assertEqual((c.plan, c.assumed), ("Google AI Ultra 20x, assumed", True))
         self.assertAlmostEqual(c.sub, 100.0)
         self.assertFalse(ch.subscription_cost(neon, runs).assumed)
-        svg = ch.render_svg("max", [neon, carbon], runs, (100, 200))
+        svg = ch.render_svg("max", [neon, argon], runs, (100, 200))
         ET.fromstring(svg)
         self.assertEqual(svg.count('stroke-dasharray="2 1.5"'), 2)  # the bar and its legend key
         self.assertIn(ch.ASSUMED_LABEL, svg)
-        self.assertIn("on Google AI Pro, assumed", svg)  # said in the tooltip too
+        self.assertIn("on Google AI Ultra 20x, assumed", svg)  # said in the tooltip too
         plain = ch.render_svg("max", [neon], runs, (100, 200))
         self.assertNotIn(ch.ASSUMED_LABEL, plain)  # no key when nothing is assumed
-        page = ch.render_summary({"max": [neon, carbon]}, "T", runs)
-        self.assertIn("Priors only assumes a figure for Gemini 4 Carbon (61.8x)", page)
+        page = ch.render_summary({"max": [neon, argon]}, "T", runs)
+        self.assertIn("Priors only assumes a figure for Gemini 4 Argon (17.4x)", page)
 
     def test_no_runs_means_plain_charts(self):
         with tempfile.TemporaryDirectory() as tmp:
@@ -648,6 +648,25 @@ class StepDown(unittest.TestCase):
         self.assertNotIn("Google", labs)  # one model
         self.assertNotIn("Kimi", labs)  # its best model has no effort label
         self.assertNotIn("haiku-max", {p.nxt.slug for p in self.pairs})  # only the top two models pair
+
+    def test_a_named_next_model_wins_over_the_score_ranking(self):
+        # Gemini 4 Carbon outscores Gemini Helium, but Helium is the model one level down from Neon
+        gemini = [
+            model("neon-medium", "Gemini 4 Neon (Medium)", 50.5, "Google", release="gemini-4-neon"),
+            model("neon-high", "Gemini 4 Neon (High)", 56.8, "Google", release="gemini-4-neon"),
+            model("neon", "Gemini 4 Neon (Xhigh)", 59.1, "Google", release="gemini-4-neon"),
+            model("carbon", "Gemini 4 Carbon (High)", 55.1, "Google", release="gemini-4-carbon"),
+            model("helium-high", "Gemini Helium (High)", 49.8, "Google", release="gemini-helium"),
+            model("helium", "Gemini Helium (Xhigh)", 54.8, "Google", release="gemini-helium"),
+        ]
+        variants = [{"slug": m["slug"], "name": m["name"], "releaseSlug": m["_release"]} for m in gemini]
+        got = [(p.low, p.high, p.best.slug, p.nxt.slug) for p in ch.step_down_pairs(gemini, variants)]
+        self.assertEqual(got, [("medium", "high", "neon-medium", "helium-high"), ("high", "xhigh", "neon-high", "helium")])
+        by_score = ch.step_down_pairs(gemini, variants, next_model={})
+        self.assertEqual({p.nxt.slug for p in by_score}, {"carbon"})
+        # a named next model that is not on the page falls back to the score ranking
+        no_helium = [m for m in gemini if m["_release"] != "gemini-helium"]
+        self.assertEqual({p.nxt.slug for p in ch.step_down_pairs(no_helium, variants)}, {"carbon"})
 
     def test_tint(self):
         self.assertEqual(ch.tint("#000000"), "#808080")

@@ -13,7 +13,7 @@ measured figure for the model itself, that is used (``MODEL_PLANS``); otherwise 
 measured by Paweł Huryn by burning real plans (https://x.com/PawelHuryn/status/2107780775558979757)
 is (``PLANS``). Per-model figures matter: SemiAnalysis finds that what a $200 Claude plan buys
 depends heavily on the model and workload (https://x.com/SemiAnalysis_/status/2107252022424531076),
-and Holter's data shows the same (Fable 5.2 gets 27x on Claude Ultra, Opus 5.5 54x on Max 5x).
+and Holter's data shows the same (Fable 5.2 gets 12x on Claude Max 5x, Opus 5.5 59x on Claude Pro).
 """
 from __future__ import annotations
 
@@ -30,10 +30,11 @@ MAX_AGE_DAYS = 7
 
 # Lab (as Artificial Analysis names it) -> (plan, how many times more usage than API list prices it
 # gives). Only labs with a multiplier measured by burning the plan are listed. Left out on purpose:
-# Meta, whose only measurements are for Muse Spark 1.3, taken before Muse Wonder launched, disagree
-# with each other (about 11x to 51x for the $50 plan) and do not carry over to Muse Wonder Full,
-# which burns quota far faster and has no API price; and Google, for which nothing has been
-# published. Adding a lab is one line here once someone measures it.
+# Meta, whose lab-wide measurements are for Muse Spark 1.3, taken before Muse Wonder launched,
+# disagree with each other (about 11x to 51x for the $50 plan) and do not carry over to Muse Wonder
+# Full, which burns quota far faster and has no API price; and Google, for which nothing lab-wide
+# has been published. Their models get a figure only through MODEL_PLANS. Adding a lab is one line
+# here once someone measures it.
 PLANS: dict[str, tuple[str, float]] = {
     "Anthropic": ("Claude Max 20x", 45.3),
     "OpenAI": ("ChatGPT", 10.25),
@@ -41,42 +42,42 @@ PLANS: dict[str, tuple[str, float]] = {
 }
 
 # Model (Artificial Analysis release slug) -> (plan, multiplier), from Adam Holter's Priors
-# (https://mypriors.com/adamholter), snapshot of 2026-11-28. Priors' "subscription token price"
-# is a plan's monthly fee divided by the tokens it allows in a month, mostly from Real API
-# Pricing's measured allowances (https://github.com/Fei-Craft/real-api-pricing, MIT), on the plan
-# that subsidizes the model most. The multiplier here is the model's API list price divided by
-# that, both at Priors' agentic-coding token mix (97% cache reads, 2.5% input, 0.5% output).
-# Fable 5.2 comes from a reading of the weekly limit it shares with Opus (Theo,
-# https://x.com/theo/status/2119960608816988596): it burns that limit 2.4x as fast as Opus.
-# Left out on purpose: readings only on a third-party plan, not the lab's own (GPT-6.1 Terra,
-# read only on Devin Max at 2.3x), which would price the model by what is missing from the data.
-# Priors' "assumed" entries are in ASSUMED_PLANS below instead. A model not listed falls back to
-# its lab in PLANS. Confidence as Priors gives it is in the comment.
+# (https://mypriors.com/subsidies, linked from https://mypriors.com/adamholter), snapshot of
+# 2026-12-19. The multiplier is how much API value a dollar buys on the plan: the model's API list
+# price over the plan's fee divided by the tokens it allows, mostly from SemiAnalysis's
+# measurements of 2026-12-03 (https://x.com/SemiAnalysis_/status/2128294233232585031) and Real API
+# Pricing's (https://github.com/Fei-Craft/real-api-pricing, MIT). Each model is on the lab's own
+# plan that gives it the most; on a tie, the cheaper plan. SemiAnalysis measured after OpenAI's
+# 2026-11-26 billing fix, which made the same GPT-6.2 Astra and Sol work reach ChatGPT plan limits
+# 40% faster (https://x.com/thsottiaux/status/2125784147889393806), so no figure needs adjusting
+# for it any more. Left out on purpose: GPT-6.1 Terra, whose ChatGPT figure Priors only assumes;
+# its lab's figure in PLANS wins over an assumed one. Priors' other "assumed" entries are in
+# ASSUMED_PLANS below. A model not listed falls back to its lab in PLANS.
 MODEL_PLANS: dict[str, tuple[str, float]] = {
-    "claude-fable-5-2": ("Claude Ultra", 27.2),  # medium, 2026-11-11
-    "claude-opus-5-5": ("Claude Max 5x", 53.9),  # medium, 2026-09-29..10-03
-    "claude-sonnet-5-5": ("Claude Max 5x", 53.9),  # low
-    "claude-haiku-5-5": ("Claude Max 5x", 43.7),  # low
-    # OpenAI fixed a billing mistake on 2026-11-26 that had discounted GPT-6.2 Astra and Sol on its
-    # plans: the same work now reaches the limits 40% faster (Tibo Sottiaux,
-    # https://x.com/thsottiaux/status/2125784147889393806). Priors' Sol reading moved with it on
-    # 2026-11-27 (29.9x -> 19.4x, a token 1.54x as dear), so it is used as is. Its Astra reading did
-    # not (15.0x -> 15.3x), so the fix is applied here: 15.3 / 1.4.
-    "gpt-6-2-astra": ("ChatGPT Pro 10x", 10.9),  # Priors 15.3x (high, 2026-11-27), adjusted for the fix
-    "gpt-6-2-sol": ("ChatGPT Pro 10x", 19.4),  # high, 2026-11-27, after the fix
-    "gpt-6-luna": ("ChatGPT Pro 10x", 13.5),  # medium
-    "gemini-4-neon": ("Google AI Ultra 20x", 48.0),  # preliminary, 2026-11-18
-    "grok-4-7": ("X Ultra", 20.2),  # low, 2026-09-22
+    "claude-fable-5-2": ("Claude Max 5x", 12.3),  # the same on Claude Ultra
+    "claude-opus-5-5": ("Claude Pro", 58.9),
+    "claude-sonnet-5-5": ("Claude Ultra", 42.7),
+    "claude-haiku-5-5": ("Claude Pro", 46.7),
+    "gpt-6-3-astra": ("ChatGPT Pro 20x", 52.4),
+    "gpt-6-2-astra": ("ChatGPT Pro 20x", 17.7),
+    "gpt-6-2-sol": ("ChatGPT Pro 20x", 22.4),
+    "gpt-6-luna": ("ChatGPT Pro 10x", 13.5),
+    "gemini-4-neon": ("Google AI Ultra 20x", 52.2),
+    "gemini-4-hydrogen": ("Google AI Ultra 20x", 52.2),
+    # Priors gives Helium Hydrogen's figure (preliminary): Google counts both against a plan at
+    # their API price, which is the same for the two.
+    "gemini-helium": ("Google AI Ultra 20x", 52.2),
+    "gemini-4-carbon": ("Google AI Ultra 20x", 17.4),
+    "grok-4-7": ("X Premium", 26.1),
+    "muse-wonder": ("Muse Code Power", 10.1),  # not Muse Wonder Full, which has no figure
 }
 
 
-# Model -> (plan, multiplier) that Priors assumes rather than measures: Gemini 4 Carbon and
-# Hydrogen on Google AI Pro, taken to cost what Gemini 3.8 Flash costs per token there
-# ($0.00638 per million at the mix above), so the multiplier is just the model's list price over
-# that. Used only when there is no measured figure, and drawn as an outlined bar, not a solid one.
+# Model -> (plan, multiplier) that Priors assumes rather than measures: Gemini 4 Argon, for which it
+# gives Gemini 4 Carbon's figure on every Google plan. Used only when there is no measured
+# figure, and drawn as an outlined bar, not a solid one.
 ASSUMED_PLANS: dict[str, tuple[str, float]] = {
-    "gemini-4-carbon": ("Google AI Pro, assumed", 61.8),  # list $4 / $20 / $0.20 cached
-    "gemini-4-hydrogen": ("Google AI Pro, assumed", 23.2),  # list $1.50 / $7.50 / $0.075 cached
+    "gemini-4-argon": ("Google AI Ultra 20x, assumed", 17.4),
 }
 
 

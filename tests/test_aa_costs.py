@@ -190,21 +190,25 @@ class Plans(unittest.TestCase):
         self.assertNotIn("Meta", costs.PLANS)  # Meta's multiplier was derived from allowances, not measured
 
     def test_a_model_s_own_figure_wins_over_its_lab_s(self):
-        self.assertEqual(costs.plan_for("Anthropic", "claude-opus-5-5"), ("Claude Max 5x", 53.9))
-        self.assertEqual(costs.plan_for("Anthropic", "claude-fable-5-2"), ("Claude Ultra", 27.2))
-        self.assertEqual(costs.plan_for("Google", "gemini-4-neon"), ("Google AI Ultra 20x", 48.0))
+        self.assertEqual(costs.plan_for("Anthropic", "claude-opus-5-5"), ("Claude Pro", 58.9))
+        self.assertEqual(costs.plan_for("Anthropic", "claude-fable-5-2"), ("Claude Max 5x", 12.3))
+        self.assertEqual(costs.plan_for("Google", "gemini-4-neon"), ("Google AI Ultra 20x", 52.2))
+        self.assertEqual(costs.plan_for("Google", "gemini-helium"), ("Google AI Ultra 20x", 52.2))
         self.assertEqual(costs.plan_for("Anthropic", "some-new-claude"), costs.PLANS["Anthropic"])  # lab fallback
-        self.assertEqual(costs.plan_for("Google", "gemini-4-carbon"), ("Google AI Pro, assumed", 61.8))  # assumed, not measured
-        self.assertTrue(costs.is_assumed("Google", "gemini-4-carbon"))
+        self.assertEqual(costs.plan_for("Google", "gemini-4-carbon"), ("Google AI Ultra 20x", 17.4))  # now measured
+        self.assertFalse(costs.is_assumed("Google", "gemini-4-carbon"))
+        self.assertEqual(costs.plan_for("Google", "gemini-4-argon"), ("Google AI Ultra 20x, assumed", 17.4))
+        self.assertTrue(costs.is_assumed("Google", "gemini-4-argon"))
         self.assertFalse(costs.is_assumed("Google", "gemini-4-neon"))
-        self.assertIsNone(costs.plan_for("Google", "gemini-4-argon"))  # no figure at all
-        self.assertEqual(costs.plan_for("OpenAI", "gpt-6-1-terra"), costs.PLANS["OpenAI"])  # only a third-party plan reading
-        self.assertIsNone(costs.plan_for("Meta", "muse-wonder"))
+        self.assertIsNone(costs.plan_for("Google", "gemini-3-unknown"))  # no figure at all
+        self.assertEqual(costs.plan_for("OpenAI", "gpt-6-1-terra"), costs.PLANS["OpenAI"])  # Priors only assumes it
+        self.assertEqual(costs.plan_for("Meta", "muse-wonder"), ("Muse Code Power", 10.1))
+        self.assertIsNone(costs.plan_for("Meta", "muse-wonder-full"))
 
     def test_a_measured_figure_always_wins_over_an_assumed_one(self):
         for release in costs.ASSUMED_PLANS:
             self.assertNotIn(release, costs.MODEL_PLANS)
-        self.assertFalse(costs.is_assumed("Anthropic", "gemini-4-carbon"))  # a lab figure is a measurement
+        self.assertFalse(costs.is_assumed("Anthropic", "gemini-4-argon"))  # a lab figure is a measurement
 
     def test_model_plans_are_keyed_by_release_slug_and_plausible(self):
         for release, (plan, mult) in {**costs.MODEL_PLANS, **costs.ASSUMED_PLANS}.items():
