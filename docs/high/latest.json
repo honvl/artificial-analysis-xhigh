@@ -1,7 +1,7 @@
 {
   "level": "high",
-  "url": "https://artificialanalysis.ai/models?models=minimax-m4-high%2Cgpt-6-3-astra-high%2Cclaude-opus-5-5-high%2Cmistral-5-0-flash%2Cclaude-fable-5-2-high%2Cgrok-4-7-high%2Ckimi-k3-1-pro%2Creflection-beam%2Cgpt-6-luna-high%2Cling-3-2-flash%2Cmuse-ember-1-1%2Cgemini-4-neon-high%2Cclaude-haiku-5-5-high%2Cdeepseek-v4-1-flash%2Cgemini-4-carbon%2Cgpt-6-2-sol-high%2Cgpt-6-1-terra-high%2Cclaude-sonnet-5-5-high%2Ck2-horizon-375b-a23b%2Csolar-mini-4-5%2Camazon-ergo%2Ctencent-hy4%2Cqwen4-35b-a3b-high%2Cnemotron-3-5-super-vl%2Cinkling-2-small%2Cmuse-wonder-full%2Cgemini-helium-high%2Cglm-5-4-high%2Cqwen4-max%2Cmuse-wonder-high",
-  "changed_at": "2026-12-18 17:44 UTC",
+  "url": "https://artificialanalysis.ai/models?models=minimax-m4-high%2Cgpt-6-3-astra-high%2Cclaude-opus-5-5-high%2Cmistral-5-0-flash%2Cclaude-fable-5-2-high%2Cgrok-4-7-high%2Ckimi-k3-1-pro%2Creflection-beam%2Cgpt-6-luna-high%2Cmuse-ember-1-1%2Cmuse-glimmer-1-5%2Cgemini-4-neon-high%2Cclaude-haiku-5-5-high%2Cdeepseek-v4-1-flash-1214-high%2Cgemini-4-carbon%2Cgpt-6-2-sol-high%2Cgpt-6-1-terra-high%2Cclaude-sonnet-5-5-high%2Ck2-horizon-375b-a23b%2Csolar-mini-4-5%2Camazon-ergo%2Ctencent-hy4%2Cqwen4-35b-a3b-high%2Cnemotron-3-5-super-vl%2Cinkling-2-small%2Cmuse-wonder-full%2Cgemini-helium-high%2Cglm-5-4-high%2Cqwen4-max%2Cmuse-wonder-high",
+  "changed_at": "2026-12-19 05:22 UTC",
   "source": "https://artificialanalysis.ai/models",
   "swapped": [
     {
@@ -37,6 +37,10 @@
       "to": "Claude Haiku 5.5 (High)"
     },
     {
+      "from": "DeepSeek V4.1 Flash 1214 (Max)",
+      "to": "DeepSeek V4.1 Flash 1214 (High)"
+    },
+    {
       "from": "GPT-6.2 Sol (Max)",
       "to": "GPT-6.2 Sol (High)"
     },
@@ -68,7 +72,7 @@
   "unmatched": [
     "Mistral 5 Flash (Max)",
     "Muse Ember 1.1 (Max)",
-    "DeepSeek V4.1 Flash 1214 (Max)",
+    "Muse Glimmer 1.5 (Xhigh)",
     "Muse Wonder Full (Max)"
   ]
 }

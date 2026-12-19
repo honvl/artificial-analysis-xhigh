@@ -29,32 +29,32 @@
       "fetched": "2026-11-08"
     },
     "claude-fable-5-2": {
-      "usd": 22191.42,
+      "usd": 23285.61,
       "ttfat_s": null,
       "tps": null,
       "e2e_s": null,
-      "fetched": "2026-12-12"
+      "fetched": "2026-12-19"
     },
     "claude-fable-5-2-high": {
-      "usd": 7105.77,
+      "usd": 7218.6,
       "ttfat_s": null,
       "tps": null,
       "e2e_s": null,
-      "fetched": "2026-12-12"
+      "fetched": "2026-12-19"
     },
     "claude-fable-5-2-medium": {
-      "usd": 3359.66,
+      "usd": 3033.91,
       "ttfat_s": null,
       "tps": null,
       "e2e_s": null,
-      "fetched": "2026-12-12"
+      "fetched": "2026-12-19"
     },
     "claude-fable-5-2-xhigh": {
-      "usd": 11741.62,
+      "usd": 12391.18,
       "ttfat_s": null,
       "tps": null,
       "e2e_s": null,
-      "fetched": "2026-12-12"
+      "fetched": "2026-12-19"
     },
     "claude-haiku-5-5-high": {
       "usd": 94.07,
@@ -78,46 +78,46 @@
       "fetched": "2026-11-01"
     },
     "claude-opus-5-5": {
-      "usd": 8909.67,
+      "usd": 9364.86,
       "ttfat_s": null,
       "tps": null,
       "e2e_s": null,
-      "fetched": "2026-12-12"
+      "fetched": "2026-12-19"
     },
     "claude-opus-5-5-high": {
-      "usd": 2715.98,
+      "usd": 2703.71,
       "ttfat_s": null,
       "tps": null,
       "e2e_s": null,
-      "fetched": "2026-12-12"
+      "fetched": "2026-12-19"
     },
     "claude-opus-5-5-medium": {
-      "usd": 2031.27,
+      "usd": 1909.44,
       "ttfat_s": null,
       "tps": null,
       "e2e_s": null,
-      "fetched": "2026-12-12"
+      "fetched": "2026-12-19"
     },
     "claude-opus-5-5-xhigh": {
-      "usd": 4765.91,
+      "usd": 5019.27,
       "ttfat_s": null,
       "tps": null,
       "e2e_s": null,
-      "fetched": "2026-12-12"
+      "fetched": "2026-12-19"
     },
     "claude-sonnet-5-5": {
-      "usd": 7980.63,
+      "usd": 8676.14,
       "ttfat_s": null,
       "tps": null,
       "e2e_s": null,
-      "fetched": "2026-12-12"
+      "fetched": "2026-12-19"
     },
     "claude-sonnet-5-5-high": {
-      "usd": 1268.3,
+      "usd": 1272.62,
       "ttfat_s": null,
       "tps": null,
       "e2e_s": null,
-      "fetched": "2026-12-12"
+      "fetched": "2026-12-19"
     },
     "claude-sonnet-5-5-medium": {
       "usd": 679.16,
@@ -127,11 +127,11 @@
       "fetched": "2026-11-08"
     },
     "claude-sonnet-5-5-xhigh": {
-      "usd": 2902.5,
+      "usd": 3141.51,
       "ttfat_s": null,
       "tps": null,
       "e2e_s": null,
-      "fetched": "2026-12-12"
+      "fetched": "2026-12-19"
     },
     "gemini-4-argon": {
       "usd": 7620.22,
@@ -141,60 +141,60 @@
       "fetched": "2026-11-09"
     },
     "gemini-4-carbon": {
-      "usd": 8239.69,
+      "usd": 7869.05,
       "ttfat_s": null,
       "tps": null,
       "e2e_s": null,
-      "fetched": "2026-12-12"
+      "fetched": "2026-12-19"
     },
     "gemini-4-carbon-medium": {
-      "usd": 5903.03,
+      "usd": 5582.57,
       "ttfat_s": null,
       "tps": null,
       "e2e_s": null,
-      "fetched": "2026-12-12"
+      "fetched": "2026-12-19"
     },
     "gemini-4-hydrogen": {
-      "usd": 4085.72,
+      "usd": 3988.17,
       "ttfat_s": null,
       "tps": null,
       "e2e_s": null,
-      "fetched": "2026-12-12"
+      "fetched": "2026-12-19"
     },
     "gemini-4-hydrogen-high": {
-      "usd": 1768.4,
+      "usd": 1749.38,
       "ttfat_s": null,
       "tps": null,
       "e2e_s": null,
-      "fetched": "2026-12-12"
+      "fetched": "2026-12-19"
     },
     "gemini-4-hydrogen-medium": {
-      "usd": 803.94,
+      "usd": 732.63,
       "ttfat_s": null,
       "tps": null,
       "e2e_s": null,
-      "fetched": "2026-12-12"
+      "fetched": "2026-12-19"
     },
     "gemini-4-neon": {
-      "usd": 7787.91,
+      "usd": 7688.96,
       "ttfat_s": null,
       "tps": null,
       "e2e_s": null,
-      "fetched": "2026-12-12"
+      "fetched": "2026-12-19"
     },
     "gemini-4-neon-high": {
-      "usd": 3694.62,
+      "usd": 3604.17,
       "ttfat_s": null,
       "tps": null,
       "e2e_s": null,
-      "fetched": "2026-12-12"
+      "fetched": "2026-12-19"
     },
     "gemini-4-neon-medium": {
-      "usd": 1865.54,
+      "usd": 1710.99,
       "ttfat_s": null,
       "tps": null,
       "e2e_s": null,
-      "fetched": "2026-12-12"
+      "fetched": "2026-12-19"
     },
     "gpt-5-6-terra-medium": {
       "usd": 446.53,
@@ -232,32 +232,32 @@
       "fetched": "2026-11-08"
     },
     "gpt-6-1-terra": {
-      "usd": 972.34,
+      "usd": 932.54,
       "ttfat_s": null,
       "tps": null,
       "e2e_s": null,
-      "fetched": "2026-12-12"
+      "fetched": "2026-12-19"
     },
     "gpt-6-1-terra-high": {
-      "usd": 266.79,
+      "usd": 228.9,
       "ttfat_s": null,
       "tps": null,
       "e2e_s": null,
-      "fetched": "2026-12-12"
+      "fetched": "2026-12-19"
     },
     "gpt-6-1-terra-medium": {
-      "usd": 190.36,
+      "usd": 148.52,
       "ttfat_s": null,
       "tps": null,
       "e2e_s": null,
-      "fetched": "2026-12-12"
+      "fetched": "2026-12-19"
     },
     "gpt-6-1-terra-xhigh": {
-      "usd": 400.18,
+      "usd": 356.48,
       "ttfat_s": null,
       "tps": null,
       "e2e_s": null,
-      "fetched": "2026-12-12"
+      "fetched": "2026-12-19"
     },
     "gpt-6-2-astra": {
       "usd": 4530.46,
@@ -288,32 +288,32 @@
       "fetched": "2026-12-05"
     },
     "gpt-6-2-sol": {
-      "usd": 1108.28,
+      "usd": 1014.39,
       "ttfat_s": null,
       "tps": null,
       "e2e_s": null,
-      "fetched": "2026-12-12"
+      "fetched": "2026-12-19"
     },
     "gpt-6-2-sol-high": {
-      "usd": 552.68,
+      "usd": 466.81,
       "ttfat_s": null,
       "tps": null,
       "e2e_s": null,
-      "fetched": "2026-12-12"
+      "fetched": "2026-12-19"
     },
     "gpt-6-2-sol-medium": {
-      "usd": 405.17,
+      "usd": 324.08,
       "ttfat_s": null,
       "tps": null,
       "e2e_s": null,
-      "fetched": "2026-12-12"
+      "fetched": "2026-12-19"
     },
     "gpt-6-2-sol-xhigh": {
-      "usd": 698.1,
+      "usd": 598.09,
       "ttfat_s": null,
       "tps": null,
       "e2e_s": null,
-      "fetched": "2026-12-12"
+      "fetched": "2026-12-19"
     },
     "gpt-6-3-astra": {
       "usd": 5799.8,

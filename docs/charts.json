@@ -1,5 +1,5 @@
 {
-  "changed_at": "2026-12-18 17:44 UTC",
+  "changed_at": "2026-12-19 05:22 UTC",
   "grades": {
     "max": [
       {
@@ -8,8 +8,8 @@
         "color": "#cc785c",
         "effort": "max",
         "score": 61.6,
-        "full_run_api": 22191.42,
-        "full_run_subscription": 815.86
+        "full_run_api": 23285.61,
+        "full_run_subscription": 856.09
       },
       {
         "name": "GPT-6.3 Astra (Max)",
@@ -26,8 +26,8 @@
         "color": "#34a853",
         "effort": "xhigh",
         "score": 59.1,
-        "full_run_api": 7787.91,
-        "full_run_subscription": 162.25
+        "full_run_api": 7688.96,
+        "full_run_subscription": 160.19
       },
       {
         "name": "Claude Opus 5.5 (Max, Default Fallback)",
@@ -35,8 +35,8 @@
         "color": "#cc785c",
         "effort": "max",
         "score": 55.1,
-        "full_run_api": 8909.67,
-        "full_run_subscription": 165.3
+        "full_run_api": 9364.86,
+        "full_run_subscription": 173.75
       },
       {
         "name": "Gemini 4 Carbon (High)",
@@ -44,8 +44,8 @@
         "color": "#34a853",
         "effort": "high",
         "score": 55.1,
-        "full_run_api": 8239.69,
-        "full_run_subscription": 133.33
+        "full_run_api": 7869.05,
+        "full_run_subscription": 127.33
       },
       {
         "name": "Gemini Helium (Xhigh)",
@@ -62,8 +62,8 @@
         "color": "#1f1f1f",
         "effort": "max",
         "score": 53.8,
-        "full_run_api": 1108.28,
-        "full_run_subscription": 57.13
+        "full_run_api": 1014.39,
+        "full_run_subscription": 52.29
       },
       {
         "name": "Claude Sonnet 5.5 (Max, Default Fallback)",
@@ -71,8 +71,8 @@
         "color": "#cc785c",
         "effort": "max",
         "score": 52.0,
-        "full_run_api": 7980.63,
-        "full_run_subscription": 148.06
+        "full_run_api": 8676.14,
+        "full_run_subscription": 160.97
       },
       {
         "name": "Gemini 4 Hydrogen (Xhigh)",
@@ -80,8 +80,8 @@
         "color": "#34a853",
         "effort": "xhigh",
         "score": 49.9,
-        "full_run_api": 4085.72,
-        "full_run_subscription": 176.11
+        "full_run_api": 3988.17,
+        "full_run_subscription": 171.9
       },
       {
         "name": "GPT-6.1 Terra (Max)",
@@ -89,8 +89,8 @@
         "color": "#1f1f1f",
         "effort": "max",
         "score": 47.0,
-        "full_run_api": 972.34,
-        "full_run_subscription": 94.86
+        "full_run_api": 932.54,
+        "full_run_subscription": 90.98
       }
     ],
     "xhigh": [
@@ -100,8 +100,8 @@
         "color": "#34a853",
         "effort": "xhigh",
         "score": 59.1,
-        "full_run_api": 7787.91,
-        "full_run_subscription": 162.25
+        "full_run_api": 7688.96,
+        "full_run_subscription": 160.19
       },
       {
         "name": "Claude Fable 5.2 (Xhigh, Default Fallback)",
@@ -109,8 +109,8 @@
         "color": "#cc785c",
         "effort": "xhigh",
         "score": 59.0,
-        "full_run_api": 11741.62,
-        "full_run_subscription": 431.68
+        "full_run_api": 12391.18,
+        "full_run_subscription": 455.56
       },
       {
         "name": "GPT-6.3 Astra (Xhigh)",
@@ -127,8 +127,8 @@
         "color": "#34a853",
         "effort": "high",
         "score": 55.1,
-        "full_run_api": 8239.69,
-        "full_run_subscription": 133.33
+        "full_run_api": 7869.05,
+        "full_run_subscription": 127.33
       },
       {
         "name": "Gemini Helium (Xhigh)",
@@ -145,8 +145,8 @@
         "color": "#cc785c",
         "effort": "xhigh",
         "score": 53.6,
-        "full_run_api": 4765.91,
-        "full_run_subscription": 88.42
+        "full_run_api": 5019.27,
+        "full_run_subscription": 93.12
       },
       {
         "name": "GPT-6.2 Sol (Xhigh)",
@@ -154,8 +154,8 @@
         "color": "#1f1f1f",
         "effort": "xhigh",
         "score": 51.8,
-        "full_run_api": 698.1,
-        "full_run_subscription": 35.98
+        "full_run_api": 598.09,
+        "full_run_subscription": 30.83
       },
       {
         "name": "Gemini 4 Hydrogen (Xhigh)",
@@ -163,8 +163,8 @@
         "color": "#34a853",
         "effort": "xhigh",
         "score": 49.9,
-        "full_run_api": 4085.72,
-        "full_run_subscription": 176.11
+        "full_run_api": 3988.17,
+        "full_run_subscription": 171.9
       },
       {
         "name": "Claude Sonnet 5.5 (Xhigh, Default Fallback)",
@@ -172,8 +172,8 @@
         "color": "#cc785c",
         "effort": "xhigh",
         "score": 46.4,
-        "full_run_api": 2902.5,
-        "full_run_subscription": 53.85
+        "full_run_api": 3141.51,
+        "full_run_subscription": 58.28
       },
       {
         "name": "GPT-6.1 Terra (Xhigh)",
@@ -181,8 +181,8 @@
         "color": "#1f1f1f",
         "effort": "xhigh",
         "score": 41.1,
-        "full_run_api": 400.18,
-        "full_run_subscription": 39.04
+        "full_run_api": 356.48,
+        "full_run_subscription": 34.78
       }
     ],
     "high": [
@@ -192,8 +192,8 @@
         "color": "#cc785c",
         "effort": "high",
         "score": 58.1,
-        "full_run_api": 7105.77,
-        "full_run_subscription": 261.24
+        "full_run_api": 7218.6,
+        "full_run_subscription": 265.39
       },
       {
         "name": "GPT-6.3 Astra (High)",
@@ -210,8 +210,8 @@
         "color": "#34a853",
         "effort": "high",
         "score": 56.8,
-        "full_run_api": 3694.62,
-        "full_run_subscription": 76.97
+        "full_run_api": 3604.17,
+        "full_run_subscription": 75.09
       },
       {
         "name": "Gemini 4 Carbon (High)",
@@ -219,8 +219,8 @@
         "color": "#34a853",
         "effort": "high",
         "score": 55.1,
-        "full_run_api": 8239.69,
-        "full_run_subscription": 133.33
+        "full_run_api": 7869.05,
+        "full_run_subscription": 127.33
       },
       {
         "name": "GPT-6.2 Sol (High)",
@@ -228,8 +228,8 @@
         "color": "#1f1f1f",
         "effort": "high",
         "score": 51.1,
-        "full_run_api": 552.68,
-        "full_run_subscription": 28.49
+        "full_run_api": 466.81,
+        "full_run_subscription": 24.06
       },
       {
         "name": "Gemini Helium (High)",
@@ -246,8 +246,8 @@
         "color": "#cc785c",
         "effort": "high",
         "score": 47.6,
-        "full_run_api": 2715.98,
-        "full_run_subscription": 50.39
+        "full_run_api": 2703.71,
+        "full_run_subscription": 50.16
       },
       {
         "name": "Gemini 4 Hydrogen (High)",
@@ -255,8 +255,8 @@
         "color": "#34a853",
         "effort": "high",
         "score": 46.8,
-        "full_run_api": 1768.4,
-        "full_run_subscription": 76.22
+        "full_run_api": 1749.38,
+        "full_run_subscription": 75.4
       },
       {
         "name": "GPT-6.1 Terra (High)",
@@ -264,8 +264,8 @@
         "color": "#1f1f1f",
         "effort": "high",
         "score": 37.9,
-        "full_run_api": 266.79,
-        "full_run_subscription": 26.03
+        "full_run_api": 228.9,
+        "full_run_subscription": 22.33
       },
       {
         "name": "Claude Sonnet 5.5 (High, Default Fallback)",
@@ -273,8 +273,8 @@
         "color": "#cc785c",
         "effort": "high",
         "score": 37.7,
-        "full_run_api": 1268.3,
-        "full_run_subscription": 23.53
+        "full_run_api": 1272.62,
+        "full_run_subscription": 23.61
       }
     ],
     "medium": [
@@ -293,8 +293,8 @@
         "color": "#cc785c",
         "effort": "medium",
         "score": 53.5,
-        "full_run_api": 3359.66,
-        "full_run_subscription": 123.52
+        "full_run_api": 3033.91,
+        "full_run_subscription": 111.54
       },
       {
         "name": "Gemini 4 Carbon (Medium)",
@@ -302,8 +302,8 @@
         "color": "#34a853",
         "effort": "medium",
         "score": 53.4,
-        "full_run_api": 5903.03,
-        "full_run_subscription": 95.52
+        "full_run_api": 5582.57,
+        "full_run_subscription": 90.33
       },
       {
         "name": "Gemini 4 Neon (Medium)",
@@ -311,8 +311,8 @@
         "color": "#34a853",
         "effort": "medium",
         "score": 50.5,
-        "full_run_api": 1865.54,
-        "full_run_subscription": 38.87
+        "full_run_api": 1710.99,
+        "full_run_subscription": 35.65
       },
       {
         "name": "GPT-6.2 Sol (Medium)",
@@ -320,8 +320,8 @@
         "color": "#1f1f1f",
         "effort": "medium",
         "score": 47.9,
-        "full_run_api": 405.17,
-        "full_run_subscription": 20.89
+        "full_run_api": 324.08,
+        "full_run_subscription": 16.71
       },
       {
         "name": "Claude Opus 5.5 (Medium, Default Fallback)",
@@ -329,8 +329,8 @@
         "color": "#cc785c",
         "effort": "medium",
         "score": 44.7,
-        "full_run_api": 2031.27,
-        "full_run_subscription": 37.69
+        "full_run_api": 1909.44,
+        "full_run_subscription": 35.43
       },
       {
         "name": "Gemini Helium (Medium)",
@@ -356,8 +356,8 @@
         "color": "#34a853",
         "effort": "medium",
         "score": 36.0,
-        "full_run_api": 803.94,
-        "full_run_subscription": 34.65
+        "full_run_api": 732.63,
+        "full_run_subscription": 31.58
       },
       {
         "name": "GPT-6.1 Terra (Medium)",
@@ -365,8 +365,8 @@
         "color": "#1f1f1f",
         "effort": "medium",
         "score": 33.7,
-        "full_run_api": 190.36,
-        "full_run_subscription": 18.57
+        "full_run_api": 148.52,
+        "full_run_subscription": 14.49
       }
     ]
   },
