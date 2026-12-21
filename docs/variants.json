@@ -90,6 +90,36 @@
         }
       ]
     },
+    "claude-opus-5-6": {
+      "fetched": "2026-12-21",
+      "variants": [
+        {
+          "id": "a2357475-4e83-47bf-91a7-bf69f9c24c90",
+          "slug": "claude-opus-5-6",
+          "name": "Claude Opus 5.6 (Max, Default Fallback)"
+        },
+        {
+          "id": "54a371c8-20a4-4ea9-a615-61d0cc549c63",
+          "slug": "claude-opus-5-6-xhigh",
+          "name": "Claude Opus 5.6 (Xhigh, Default Fallback)"
+        },
+        {
+          "id": "8dbfd68d-413f-4bfa-85e2-f862679a7268",
+          "slug": "claude-opus-5-6-high",
+          "name": "Claude Opus 5.6 (High, Default Fallback)"
+        },
+        {
+          "id": "1eb28e69-c8b9-46bb-b40e-0faf2b8c8ed9",
+          "slug": "claude-opus-5-6-medium",
+          "name": "Claude Opus 5.6 (Medium, Default Fallback)"
+        },
+        {
+          "id": "a4420f12-6102-455f-a699-d3fd4487be86",
+          "slug": "claude-opus-5-6-low",
+          "name": "Claude Opus 5.6 (Low, Default Fallback)"
+        }
+      ]
+    },
     "claude-sonnet-5-5": {
       "fetched": "2026-12-21",
       "variants": [
@@ -117,6 +147,36 @@
           "id": "bbc2ffea-cf6b-43be-8c41-1769347e234d",
           "slug": "claude-sonnet-5-5-low",
           "name": "Claude Sonnet 5.5 (Low, Default Fallback)"
+        }
+      ]
+    },
+    "claude-sonnet-5-6": {
+      "fetched": "2026-12-21",
+      "variants": [
+        {
+          "id": "33fa44c1-6be4-4eb6-9543-bca3a6f6a132",
+          "slug": "claude-sonnet-5-6",
+          "name": "Claude Sonnet 5.6 (Max, Default Fallback)"
+        },
+        {
+          "id": "48835014-e7ce-46c1-b892-c0c32a1cb157",
+          "slug": "claude-sonnet-5-6-xhigh",
+          "name": "Claude Sonnet 5.6 (Xhigh, Default Fallback)"
+        },
+        {
+          "id": "4e04b9e9-385d-4660-8645-a29301d6eca6",
+          "slug": "claude-sonnet-5-6-high",
+          "name": "Claude Sonnet 5.6 (High, Default Fallback)"
+        },
+        {
+          "id": "ba23f5c7-86e7-4292-913b-f6602720d8cd",
+          "slug": "claude-sonnet-5-6-medium",
+          "name": "Claude Sonnet 5.6 (Medium, Default Fallback)"
+        },
+        {
+          "id": "16a28c51-9618-4dda-9924-da1c3a9aa219",
+          "slug": "claude-sonnet-5-6-low",
+          "name": "Claude Sonnet 5.6 (Low, Default Fallback)"
         }
       ]
     },

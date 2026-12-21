@@ -105,6 +105,34 @@
       "e2e_s": null,
       "fetched": "2026-12-19"
     },
+    "claude-opus-5-6": {
+      "usd": 7725.0,
+      "ttfat_s": null,
+      "tps": null,
+      "e2e_s": null,
+      "fetched": "2026-12-21"
+    },
+    "claude-opus-5-6-high": {
+      "usd": 1507.1,
+      "ttfat_s": null,
+      "tps": null,
+      "e2e_s": null,
+      "fetched": "2026-12-21"
+    },
+    "claude-opus-5-6-medium": {
+      "usd": 1138.74,
+      "ttfat_s": null,
+      "tps": null,
+      "e2e_s": null,
+      "fetched": "2026-12-21"
+    },
+    "claude-opus-5-6-xhigh": {
+      "usd": 2326.48,
+      "ttfat_s": null,
+      "tps": null,
+      "e2e_s": null,
+      "fetched": "2026-12-21"
+    },
     "claude-sonnet-5-5": {
       "usd": 8676.14,
       "ttfat_s": null,
@@ -132,6 +160,34 @@
       "tps": null,
       "e2e_s": null,
       "fetched": "2026-12-19"
+    },
+    "claude-sonnet-5-6": {
+      "usd": 4912.32,
+      "ttfat_s": null,
+      "tps": null,
+      "e2e_s": null,
+      "fetched": "2026-12-21"
+    },
+    "claude-sonnet-5-6-high": {
+      "usd": 952.42,
+      "ttfat_s": null,
+      "tps": null,
+      "e2e_s": null,
+      "fetched": "2026-12-21"
+    },
+    "claude-sonnet-5-6-medium": {
+      "usd": 503.45,
+      "ttfat_s": null,
+      "tps": null,
+      "e2e_s": null,
+      "fetched": "2026-12-21"
+    },
+    "claude-sonnet-5-6-xhigh": {
+      "usd": 1841.36,
+      "ttfat_s": null,
+      "tps": null,
+      "e2e_s": null,
+      "fetched": "2026-12-21"
     },
     "gemini-4-argon": {
       "usd": 7620.22,

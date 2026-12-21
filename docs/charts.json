@@ -1,7 +1,16 @@
 {
-  "changed_at": "2026-12-19 05:22 UTC",
+  "changed_at": "2026-12-21 21:07 UTC",
   "grades": {
     "max": [
+      {
+        "name": "Claude Opus 5.6 (Max, Default Fallback)",
+        "lab": "Anthropic",
+        "color": "#cc785c",
+        "effort": "max",
+        "score": 64.8,
+        "full_run_api": 7725.0,
+        "full_run_subscription": 170.53
+      },
       {
         "name": "Claude Fable 5.2 (Max, Default Fallback)",
         "lab": "Anthropic",
@@ -21,6 +30,15 @@
         "full_run_subscription": 565.83
       },
       {
+        "name": "Claude Sonnet 5.6 (Max, Default Fallback)",
+        "lab": "Anthropic",
+        "color": "#cc785c",
+        "effort": "max",
+        "score": 59.1,
+        "full_run_api": 4912.32,
+        "full_run_subscription": 108.44
+      },
+      {
         "name": "Gemini 4 Neon (Xhigh)",
         "lab": "Google",
         "color": "#34a853",
@@ -28,15 +46,6 @@
         "score": 59.1,
         "full_run_api": 7688.96,
         "full_run_subscription": 160.19
-      },
-      {
-        "name": "Claude Opus 5.5 (Max, Default Fallback)",
-        "lab": "Anthropic",
-        "color": "#cc785c",
-        "effort": "max",
-        "score": 55.1,
-        "full_run_api": 9364.86,
-        "full_run_subscription": 173.75
       },
       {
         "name": "Gemini 4 Carbon (High)",
@@ -66,15 +75,6 @@
         "full_run_subscription": 52.29
       },
       {
-        "name": "Claude Sonnet 5.5 (Max, Default Fallback)",
-        "lab": "Anthropic",
-        "color": "#cc785c",
-        "effort": "max",
-        "score": 52.0,
-        "full_run_api": 8676.14,
-        "full_run_subscription": 160.97
-      },
-      {
         "name": "Gemini 4 Hydrogen (Xhigh)",
         "lab": "Google",
         "color": "#34a853",
@@ -94,6 +94,15 @@
       }
     ],
     "xhigh": [
+      {
+        "name": "Claude Opus 5.6 (Xhigh, Default Fallback)",
+        "lab": "Anthropic",
+        "color": "#cc785c",
+        "effort": "xhigh",
+        "score": 62.0,
+        "full_run_api": 2326.48,
+        "full_run_subscription": 51.36
+      },
       {
         "name": "Gemini 4 Neon (Xhigh)",
         "lab": "Google",
@@ -122,6 +131,15 @@
         "full_run_subscription": 265.01
       },
       {
+        "name": "Claude Sonnet 5.6 (Xhigh, Default Fallback)",
+        "lab": "Anthropic",
+        "color": "#cc785c",
+        "effort": "xhigh",
+        "score": 57.4,
+        "full_run_api": 1841.36,
+        "full_run_subscription": 40.65
+      },
+      {
         "name": "Gemini 4 Carbon (High)",
         "lab": "Google",
         "color": "#34a853",
@@ -138,15 +156,6 @@
         "score": 54.8,
         "full_run_api": null,
         "full_run_subscription": null
-      },
-      {
-        "name": "Claude Opus 5.5 (Xhigh, Default Fallback)",
-        "lab": "Anthropic",
-        "color": "#cc785c",
-        "effort": "xhigh",
-        "score": 53.6,
-        "full_run_api": 5019.27,
-        "full_run_subscription": 93.12
       },
       {
         "name": "GPT-6.2 Sol (Xhigh)",
@@ -167,15 +176,6 @@
         "full_run_subscription": 171.9
       },
       {
-        "name": "Claude Sonnet 5.5 (Xhigh, Default Fallback)",
-        "lab": "Anthropic",
-        "color": "#cc785c",
-        "effort": "xhigh",
-        "score": 46.4,
-        "full_run_api": 3141.51,
-        "full_run_subscription": 58.28
-      },
-      {
         "name": "GPT-6.1 Terra (Xhigh)",
         "lab": "OpenAI",
         "color": "#1f1f1f",
@@ -186,6 +186,15 @@
       }
     ],
     "high": [
+      {
+        "name": "Claude Opus 5.6 (High, Default Fallback)",
+        "lab": "Anthropic",
+        "color": "#cc785c",
+        "effort": "high",
+        "score": 61.2,
+        "full_run_api": 1507.1,
+        "full_run_subscription": 33.27
+      },
       {
         "name": "Claude Fable 5.2 (High, Default Fallback)",
         "lab": "Anthropic",
@@ -223,6 +232,15 @@
         "full_run_subscription": 127.33
       },
       {
+        "name": "Claude Sonnet 5.6 (High, Default Fallback)",
+        "lab": "Anthropic",
+        "color": "#cc785c",
+        "effort": "high",
+        "score": 54.2,
+        "full_run_api": 952.42,
+        "full_run_subscription": 21.02
+      },
+      {
         "name": "GPT-6.2 Sol (High)",
         "lab": "OpenAI",
         "color": "#1f1f1f",
@@ -241,15 +259,6 @@
         "full_run_subscription": null
       },
       {
-        "name": "Claude Opus 5.5 (High, Default Fallback)",
-        "lab": "Anthropic",
-        "color": "#cc785c",
-        "effort": "high",
-        "score": 47.6,
-        "full_run_api": 2703.71,
-        "full_run_subscription": 50.16
-      },
-      {
         "name": "Gemini 4 Hydrogen (High)",
         "lab": "Google",
         "color": "#34a853",
@@ -266,18 +275,18 @@
         "score": 37.9,
         "full_run_api": 228.9,
         "full_run_subscription": 22.33
-      },
-      {
-        "name": "Claude Sonnet 5.5 (High, Default Fallback)",
-        "lab": "Anthropic",
-        "color": "#cc785c",
-        "effort": "high",
-        "score": 37.7,
-        "full_run_api": 1272.62,
-        "full_run_subscription": 23.61
       }
     ],
     "medium": [
+      {
+        "name": "Claude Opus 5.6 (Medium, Default Fallback)",
+        "lab": "Anthropic",
+        "color": "#cc785c",
+        "effort": "medium",
+        "score": 58.9,
+        "full_run_api": 1138.74,
+        "full_run_subscription": 25.14
+      },
       {
         "name": "GPT-6.3 Astra (Medium)",
         "lab": "OpenAI",
@@ -315,6 +324,15 @@
         "full_run_subscription": 35.65
       },
       {
+        "name": "Claude Sonnet 5.6 (Medium, Default Fallback)",
+        "lab": "Anthropic",
+        "color": "#cc785c",
+        "effort": "medium",
+        "score": 49.1,
+        "full_run_api": 503.45,
+        "full_run_subscription": 11.11
+      },
+      {
         "name": "GPT-6.2 Sol (Medium)",
         "lab": "OpenAI",
         "color": "#1f1f1f",
@@ -322,15 +340,6 @@
         "score": 47.9,
         "full_run_api": 324.08,
         "full_run_subscription": 16.71
-      },
-      {
-        "name": "Claude Opus 5.5 (Medium, Default Fallback)",
-        "lab": "Anthropic",
-        "color": "#cc785c",
-        "effort": "medium",
-        "score": 44.7,
-        "full_run_api": 1909.44,
-        "full_run_subscription": 35.43
       },
       {
         "name": "Gemini Helium (Medium)",
@@ -358,15 +367,6 @@
         "score": 36.0,
         "full_run_api": 732.63,
         "full_run_subscription": 31.58
-      },
-      {
-        "name": "GPT-6.1 Terra (Medium)",
-        "lab": "OpenAI",
-        "color": "#1f1f1f",
-        "effort": "medium",
-        "score": 33.7,
-        "full_run_api": 148.52,
-        "full_run_subscription": 14.49
       }
     ]
   },
@@ -381,10 +381,10 @@
         "medium",
         "high"
       ],
-      "best": "Claude Fable 5.2 (Medium, Default Fallback)",
-      "best_score": 53.5,
-      "next": "Claude Opus 5.5 (High, Default Fallback)",
-      "next_score": 47.6,
+      "best": "Claude Opus 5.6 (Medium, Default Fallback)",
+      "best_score": 58.9,
+      "next": "Claude Fable 5.2 (High, Default Fallback)",
+      "next_score": 58.1,
       "best_speed": null,
       "next_speed": null
     },
@@ -394,10 +394,10 @@
         "high",
         "xhigh"
       ],
-      "best": "Claude Fable 5.2 (High, Default Fallback)",
-      "best_score": 58.1,
-      "next": "Claude Opus 5.5 (Xhigh, Default Fallback)",
-      "next_score": 53.6,
+      "best": "Claude Opus 5.6 (High, Default Fallback)",
+      "best_score": 61.2,
+      "next": "Claude Fable 5.2 (Xhigh, Default Fallback)",
+      "next_score": 59.0,
       "best_speed": null,
       "next_speed": null
     },
@@ -407,10 +407,10 @@
         "xhigh",
         "max"
       ],
-      "best": "Claude Fable 5.2 (Xhigh, Default Fallback)",
-      "best_score": 59.0,
-      "next": "Claude Opus 5.5 (Max, Default Fallback)",
-      "next_score": 55.1,
+      "best": "Claude Opus 5.6 (Xhigh, Default Fallback)",
+      "best_score": 62.0,
+      "next": "Claude Fable 5.2 (Max, Default Fallback)",
+      "next_score": 61.6,
       "best_speed": null,
       "next_speed": null
     },
@@ -469,6 +469,16 @@
   ],
   "coding_agents": [
     {
+      "label": "Claude Code - Claude Opus 5.6 (Max, Default Fallback)",
+      "agent": "Claude Code",
+      "model": "Claude Opus 5.6 (Max, Default Fallback)",
+      "lab": "Anthropic",
+      "color": "#cc785c",
+      "score": 59.8,
+      "cost_usd": 10.92,
+      "wall_sec": 3913.4
+    },
+    {
       "label": "Antigravity CLI - Gemini 4 Neon (Xhigh)",
       "agent": "Antigravity CLI",
       "model": "Gemini 4 Neon (Xhigh)",
@@ -477,16 +487,6 @@
       "score": 58.6,
       "cost_usd": 6.86,
       "wall_sec": 1829.1
-    },
-    {
-      "label": "Claude Code - Claude Fable 5.2 (Xhigh, Default Fallback)",
-      "agent": "Claude Code",
-      "model": "Claude Fable 5.2 (Xhigh, Default Fallback)",
-      "lab": "Anthropic",
-      "color": "#cc785c",
-      "score": 58.5,
-      "cost_usd": 15.47,
-      "wall_sec": 3195.4
     },
     {
       "label": "Codex - GPT-6.3 Astra (Max)",
@@ -569,5 +569,5 @@
       "wall_sec": 1466.6
     }
   ],
-  "coding_changed_at": "2026-12-18 00:42 UTC"
+  "coding_changed_at": "2026-12-21 21:07 UTC"
 }
