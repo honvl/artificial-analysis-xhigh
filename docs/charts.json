@@ -1,5 +1,5 @@
 {
-  "changed_at": "2026-12-21 21:07 UTC",
+  "changed_at": "2026-12-22 10:23 UTC",
   "grades": {
     "max": [
       {
@@ -484,9 +484,9 @@
       "model": "Gemini 4 Neon (Xhigh)",
       "lab": "Google",
       "color": "#34a853",
-      "score": 58.6,
+      "score": 58.8,
       "cost_usd": 6.86,
-      "wall_sec": 1829.1
+      "wall_sec": 1828.8
     },
     {
       "label": "Codex - GPT-6.3 Astra (Max)",
@@ -529,9 +529,9 @@
       "wall_sec": 1162.7
     },
     {
-      "label": "Kimi Code CLI - Kimi K3.1 Pro",
+      "label": "Kimi Code CLI - Kimi K3.1 Pro (Max)",
       "agent": "Kimi Code CLI",
-      "model": "Kimi K3.1 Pro",
+      "model": "Kimi K3.1 Pro (Max)",
       "lab": "Kimi",
       "color": "#047afe",
       "score": 48.6,
@@ -569,5 +569,5 @@
       "wall_sec": 1466.6
     }
   ],
-  "coding_changed_at": "2026-12-21 21:07 UTC"
+  "coding_changed_at": "2026-12-22 10:23 UTC"
 }
