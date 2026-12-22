@@ -252,6 +252,27 @@
       "e2e_s": null,
       "fetched": "2026-12-19"
     },
+    "gemini-helium": {
+      "usd": 4271.67,
+      "ttfat_s": null,
+      "tps": null,
+      "e2e_s": null,
+      "fetched": "2026-12-22"
+    },
+    "gemini-helium-high": {
+      "usd": 1699.11,
+      "ttfat_s": null,
+      "tps": null,
+      "e2e_s": null,
+      "fetched": "2026-12-22"
+    },
+    "gemini-helium-medium": {
+      "usd": 660.52,
+      "ttfat_s": null,
+      "tps": null,
+      "e2e_s": null,
+      "fetched": "2026-12-22"
+    },
     "gpt-5-6-terra-medium": {
       "usd": 446.53,
       "ttfat_s": 1.6,
