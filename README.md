@@ -45,27 +45,29 @@ about 63x for Sonnet 5.5, so the Fable 5.1 line in particular is probably too lo
 three or four.
 
 The chart bars below therefore use a figure for the model itself where one is measured, from
-[Adam Holter's Priors](https://mypriors.com/adamholter). Priors divides a plan's monthly fee by the
-tokens it allows, mostly from [Real API Pricing](https://github.com/Fei-Craft/real-api-pricing)'s
-measured allowances, and picks the plan that subsidizes the model most. Dividing the model's list
-price by that, at Priors' coding-agent token mix (97% cache reads), gives the multiplier. As of
-2026-11-28: Opus 5.5 and Sonnet 5.5 get 53.9x on Claude Max 5x, Haiku 5.5 43.7x, Fable 5.2 only
-27.2x on Claude Ultra (it burns the weekly limit it shares with Opus 2.4x as fast), GPT-6.2 Sol
-19.4x and GPT-6.2 Astra 10.9x on ChatGPT Pro 10x, GPT-6 Luna 13.5x, Grok 4.7 20.2x on X Ultra, and
-Gemini 4 Neon 48x on Google AI Ultra 20x. Models Priors has no measured reading for on the lab's
+[Adam Holter's Priors](https://mypriors.com/adamholter) (its [plan subsidies](https://mypriors.com/subsidies)
+page). Priors divides a plan's monthly fee by the tokens it allows, mostly from
+[SemiAnalysis's measurements](https://x.com/SemiAnalysis_/status/2128294233232585031) of 2026-12-03
+and [Real API Pricing](https://github.com/Fei-Craft/real-api-pricing)'s, and the multiplier is the
+model's list price over that. Each model uses the lab's own plan that gives it the most. As of
+2026-12-19: Opus 5.5 gets 58.9x and Haiku 5.5 46.7x on Claude Pro, Sonnet 5.5 42.7x on Claude
+Ultra, Fable 5.2 only 12.3x on Claude Max 5x, GPT-6.3 Astra 52.4x, GPT-6.2 Sol 22.4x and GPT-6.2
+Astra 17.7x on ChatGPT Pro 20x, GPT-6 Luna 13.5x, Gemini 4 Neon, Hydrogen and Helium 52.2x and
+Gemini 4 Carbon 17.4x on Google AI Ultra 20x, Grok 4.7 26.1x on X Premium, and Muse Wonder 10.1x
+on Muse Code Power. Helium's figure is Priors' preliminary one: Hydrogen's, since Google counts
+both against a plan at the same API price. Models Priors has no measured reading for on the lab's
 own plan fall back to Huryn's lab figure. The table is `MODEL_PLANS` in `aa_costs.py`.
 
-The GPT-6.2 figures account for OpenAI's 2026-11-26 billing fix, which
+SemiAnalysis measured after OpenAI's 2026-11-26 billing fix, which
 [made the same work reach ChatGPT plan limits 40% faster](https://x.com/thsottiaux/status/2125784147889393806)
-on GPT-6.2 Astra and Sol. Priors' Sol reading moved with it the next day (29.9x to 19.4x), so it
-is used as is. Its Astra reading did not, so Astra's 15.3x is divided by 1.4 here, to 10.9x. GPT-6.2
-Sol still looks cheap because its run is cheap at API prices to begin with ($698 at xhigh, against
-$4,766 for Opus 5.5).
+on GPT-6.2 Astra and Sol, so its GPT-6.2 figures are used as they are. GPT-6.2 Sol still looks
+cheap because its run is cheap at API prices to begin with ($698 at xhigh, against $4,766 for Opus
+5.5).
 
-Gemini 4 Carbon and Hydrogen have only an assumed figure in Priors, that a Google AI Pro token costs
-what a Gemini 3.8 Flash token does, which gives 61.8x and 23.2x. Their bars are dashed outlines
-rather than solid, so they read as estimates. They are in `ASSUMED_PLANS`, used only when nothing
-measured exists.
+Gemini 4 Argon has only an assumed figure in Priors, Gemini 4 Carbon's 17.4x. Its bars are dashed
+outlines rather than solid, so they read as estimates. It is in `ASSUMED_PLANS`, used only when
+nothing measured exists. GPT-6.1 Terra's ChatGPT figure is assumed too, so it keeps OpenAI's
+measured lab figure.
 
 xhigh uses 22% to 62% fewer output tokens, which is where the savings come from. The trade-off is a
 slightly lower Intelligence Index score, 0.2 to 4.1 points lower in this snapshot. Anthropic's docs
@@ -95,16 +97,15 @@ also named in each column's tooltip and in the table views on the
 The thin dark bar beside a column is what one full run of the index costs on a subscription,
 using the multipliers described above, read off the dollar axis on the right. It is a
 different measure from the score, so it has its own scale, and that scale is shared by all four
-charts so you can see cost fall as effort drops: Opus 5.5 on Claude Max 5x is $165 at max and $88
-at xhigh (2026-11-28). Anthropic's, OpenAI's and xAI's models get a bar through their own or their
-lab's figure, Gemini 4 Neon through its own, and Gemini 4 Carbon and Hydrogen get a dashed one from
-an assumed figure. The exact figures, and the
-plan each uses, are in the table views on the summary page.
+charts so you can see cost fall as effort drops. Anthropic's, OpenAI's and xAI's models get a bar
+through their own or their lab's figure, Google's Gemini 4 models and Muse Wonder through their own,
+and Gemini 4 Argon a dashed one from an assumed figure. The exact figures, and the plan each uses,
+are in the table views on the summary page.
 
-Meta and Gemini 4 Argon are waiting on a measurement. The only Muse multipliers were taken on
+Muse Wonder Full is still waiting on a measurement. The lab-wide Meta multipliers were taken on
 Muse Spark 1.3 before Muse Wonder launched, they range from about 11x to 51x for the $50 plan
 depending on the source, and they do not carry over to Muse Wonder Full, which users report burns
-a plan's quota far faster and which has no API price to divide. Gemini 4 Argon has no figure at all.
+a plan's quota far faster and which has no API price to divide.
 Adding a model is one line in `MODEL_PLANS` in `aa_costs.py`, and a lab one line in `PLANS`.
 
 ### max (the Artificial Analysis default)
@@ -128,8 +129,10 @@ Adding a model is one line in `MODEL_PLANS` in `aa_costs.py`, and a lab one line
 For each lab, its best model one effort level below its next model (Opus 5.5 at high against
 Sonnet 5.5 at xhigh, and so on), to show whether the bigger model at a lower setting beats the
 smaller one at a higher setting. The next model is drawn in a lighter shade of the lab's color. A
-lab appears when it has two models with matching effort levels, which today means Anthropic and
-OpenAI. Besides the subscription-cost bar, each column has a slate bar for staying in the flow:
+lab appears when it has two models with matching effort levels, which today means Anthropic,
+OpenAI and Google. The next model is the lab's second-highest scorer, unless `NEXT_MODEL` in
+`aa_charts.py` names it: Gemini 4 Neon's is Gemini Helium, the model one level down in Google's
+lineup, though Gemini 4 Carbon scores slightly higher. Besides the subscription-cost bar, each column has a slate bar for staying in the flow:
 Artificial Analysis's end-to-end response time (time to the first answer token, thinking included,
 plus a 500-token answer at the model's speed), labelled in seconds. The table view on the summary
 page gives the first-token time and output speed separately.

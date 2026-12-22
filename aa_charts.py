@@ -233,6 +233,13 @@ def leaderboards(
 # (level of the lab's best model, level of its next model): the best one always one step lower.
 STEPS = (("medium", "high"), ("high", "xhigh"), ("xhigh", "max"))
 
+# Best model's release -> its next model's release, where the lab's lineup says which model is one
+# down and the scores would pick another. Gemini 4 Carbon edges out Gemini Helium on the index, but
+# Helium is the model one level down from Gemini 4 Neon.
+NEXT_MODEL: dict[str, str] = {
+    "gemini-4-neon": "gemini-helium",
+}
+
 
 @dataclass(frozen=True)
 class Pair:
@@ -248,10 +255,16 @@ def _at(family: list[Entry], level: str) -> Entry | None:
     return max(hits, key=lambda e: (e.score, e.name)) if hits else None
 
 
-def step_down_pairs(models: list[dict], variants: list[dict], steps: tuple[tuple[str, str], ...] = STEPS) -> list[Pair]:
+def step_down_pairs(
+    models: list[dict],
+    variants: list[dict],
+    steps: tuple[tuple[str, str], ...] = STEPS,
+    next_model: dict[str, str] = NEXT_MODEL,
+) -> list[Pair]:
     """For each lab, its best model one effort level below its next model, at every step where
     both settings exist. "Best" and "next" rank the lab's models by their highest score at any
-    labelled level; models with no labelled level cannot be paired."""
+    labelled level, unless ``next_model`` names the best model's next one; models with no
+    labelled level cannot be paired."""
     by_lab: dict[str, list[list[Entry]]] = {}
     for family in families(models, variants).values():
         labelled = [e for e in family if e.effort]
@@ -261,7 +274,9 @@ def step_down_pairs(models: list[dict], variants: list[dict], steps: tuple[tuple
     for lab, fams in by_lab.items():
         fams.sort(key=lambda f: (-max(e.score for e in f), min(e.name for e in f)))
         if len(fams) >= 2:
-            ranked.append((max(e.score for e in fams[0]), lab, fams[0], fams[1]))
+            named = next_model.get(fams[0][0].release)
+            nxt = next((f for f in fams[1:] if f[0].release == named), fams[1])
+            ranked.append((max(e.score for e in fams[0]), lab, fams[0], nxt))
     pairs = []
     for _, lab, best, nxt in sorted(ranked, key=lambda r: (-r[0], r[1])):
         for low, high in steps:
@@ -722,6 +737,7 @@ bars show how cost falls as effort drops, and it is a different measure from the
 its own scale. It is Artificial Analysis's cost for the run divided by how much more usage the plan
 gives than API list prices. Where there is a measured figure for the model itself it comes from
 <a href="https://mypriors.com/adamholter">Adam Holter's Priors</a>, which builds on
+<a href="https://x.com/SemiAnalysis_/status/2128294233232585031">SemiAnalysis</a>'s and
 <a href="https://github.com/Fei-Craft/real-api-pricing">Real API Pricing</a>'s measured plan
 allowances{f" ({_esc(per_model)})" if per_model else ""}. Otherwise it is the lab's figure as measured by
 <a href="https://x.com/PawelHuryn/status/2107780775558979757">Paweł Huryn</a> ({_esc(plans)}).
