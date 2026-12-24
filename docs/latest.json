@@ -1,56 +1,71 @@
 {
-  "level": "xhigh",
-  "url": "https://artificialanalysis.ai/models?models=minimax-m4-xhigh%2Cgpt-6-3-astra-xhigh%2Cclaude-sonnet-5-6-xhigh%2Cmistral-5-0-flash%2Cclaude-fable-5-2-xhigh%2Cgrok-4-7%2Ckimi-k3-1-pro%2Creflection-beam%2Cgpt-6-luna-xhigh%2Cmuse-ember-1-1-xhigh%2Cmuse-glimmer-1-5%2Cgemini-4-neon%2Cclaude-haiku-5-5-xhigh%2Cdeepseek-v4-1-flash%2Cgemini-4-carbon%2Cgpt-6-2-sol-xhigh%2Cclaude-opus-5-6-xhigh%2Cgpt-6-1-terra-xhigh%2Ck2-horizon-375b-a23b%2Csolar-mini-4-5%2Camazon-ergo%2Ctencent-hy4%2Cqwen4-35b-a3b%2Cnemotron-3-5-super-vl%2Cinkling-2-small%2Cmuse-wonder-full%2Cgemini-helium%2Cglm-5-4%2Cqwen4-max%2Cmuse-wonder",
-  "changed_at": "2026-12-22 02:42 UTC",
+  "url": "https://artificialanalysis.ai/models?models=minimax-m4%2Cgpt-6-3-astra-medium%2Cclaude-sonnet-5-6-medium%2Cmistral-5-0-flash%2Cclaude-fable-5-2-high%2Cgrok-4-7-high%2Ckimi-k3-1-pro%2Creflection-beam%2Cgpt-6-luna-medium%2Cmuse-ember-1-1%2Cmuse-glimmer-1-5%2Cgemini-4-neon-high%2Cclaude-haiku-5-5-medium%2Cdeepseek-v4-1-flash-1214-high%2Cgemini-4-carbon-medium%2Cgpt-6-2-sol-medium%2Cclaude-opus-5-6-medium%2Cgpt-6-1-terra-medium%2Ck2-horizon-375b-a23b%2Csolar-mini-4-5%2Camazon-ergo%2Ctencent-hy4%2Cqwen4-35b-a3b-high%2Cnemotron-3-5-super-vl%2Cinkling-2-small%2Cmuse-wonder-full%2Cgemini-helium-high%2Cglm-5-4%2Cqwen4-max%2Cmuse-wonder-high",
+  "changed_at": "2026-12-24 12:25 UTC",
   "source": "https://artificialanalysis.ai/models",
   "swapped": [
     {
-      "from": "MiniMax-M4 (Max)",
-      "to": "MiniMax-M4 (Xhigh)"
-    },
-    {
       "from": "GPT-6.3 Astra (Max)",
-      "to": "GPT-6.3 Astra (Xhigh)"
+      "to": "GPT-6.3 Astra (Medium)"
     },
     {
       "from": "Claude Sonnet 5.6 (Max, Default Fallback)",
-      "to": "Claude Sonnet 5.6 (Xhigh, Default Fallback)"
+      "to": "Claude Sonnet 5.6 (Medium, Default Fallback)"
     },
     {
       "from": "Claude Fable 5.2 (Max, Default Fallback)",
-      "to": "Claude Fable 5.2 (Xhigh, Default Fallback)"
+      "to": "Claude Fable 5.2 (High, Default Fallback)"
+    },
+    {
+      "from": "Grok 4.7 (Xhigh)",
+      "to": "Grok 4.7 (High)"
     },
     {
       "from": "GPT-6 Luna (Max)",
-      "to": "GPT-6 Luna (Xhigh)"
+      "to": "GPT-6 Luna (Medium)"
     },
     {
-      "from": "Muse Ember 1.1 (Max)",
-      "to": "Muse Ember 1.1 (Xhigh)"
+      "from": "Gemini 4 Neon (Xhigh)",
+      "to": "Gemini 4 Neon (High)"
     },
     {
       "from": "Claude Haiku 5.5 (Max)",
-      "to": "Claude Haiku 5.5 (Xhigh)"
+      "to": "Claude Haiku 5.5 (Medium)"
+    },
+    {
+      "from": "DeepSeek V4.1 Flash 1214 (Max)",
+      "to": "DeepSeek V4.1 Flash 1214 (High)"
+    },
+    {
+      "from": "Gemini 4 Carbon (High)",
+      "to": "Gemini 4 Carbon (Medium)"
     },
     {
       "from": "GPT-6.2 Sol (Max)",
-      "to": "GPT-6.2 Sol (Xhigh)"
+      "to": "GPT-6.2 Sol (Medium)"
     },
     {
       "from": "Claude Opus 5.6 (Max, Default Fallback)",
-      "to": "Claude Opus 5.6 (Xhigh, Default Fallback)"
+      "to": "Claude Opus 5.6 (Medium, Default Fallback)"
     },
     {
       "from": "GPT-6.1 Terra (Max)",
-      "to": "GPT-6.1 Terra (Xhigh)"
+      "to": "GPT-6.1 Terra (Medium)"
+    },
+    {
+      "from": "Qwen4 35B A3B (Xhigh)",
+      "to": "Qwen4 35B A3B (High)"
+    },
+    {
+      "from": "Gemini Helium (Xhigh)",
+      "to": "Gemini Helium (High)"
+    },
+    {
+      "from": "Muse Wonder (Max)",
+      "to": "Muse Wonder (High)"
     }
   ],
   "unmatched": [
     "Mistral 5 Flash (Max)",
-    "Kimi K3.1 Pro (Max)",
-    "DeepSeek V4.1 Flash 1214 (Max)",
-    "Muse Wonder Full (Max)",
-    "GLM-5.4 (Max)",
-    "Muse Wonder (Max)"
+    "Inkling 2 Small"
   ]
 }
