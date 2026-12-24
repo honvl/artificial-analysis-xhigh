@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Bookmark the Artificial Analysis views</title>
+<title>Bookmark the Artificial Analysis links</title>
 <style>
   :root { color-scheme: light; }
   body { background: #fff; color: #0b0b0b; font: 16px/1.5 system-ui, sans-serif; max-width: 42rem; margin: 3rem auto; padding: 0 1rem; }
@@ -18,33 +18,30 @@
 </style>
 </head>
 <body>
-<h1>Bookmark the Artificial Analysis views</h1>
+<h1>Bookmark the Artificial Analysis links</h1>
 
-<p>Each view redirects to the latest chart. If you press your browser's "bookmark this page"
-shortcut on one, you save the long chart URL it lands on, and that goes stale when the default
-models change. Use the drag links or paste the URL instead.</p>
+<p>The chart link redirects to Artificial Analysis. If you press your browser's "bookmark this
+page" shortcut on it, you save the long URL it lands on, and that goes stale when the default models
+change. Use the drag links or paste the URL instead.</p>
 
 <h2>Drag them</h2>
 <div class="drags">
-  <a class="drag" href="./">Artificial Analysis (xhigh)</a>
-  <a class="drag" href="high/">Artificial Analysis (high)</a>
-  <a class="drag" href="medium/">Artificial Analysis (medium)</a>
+  <a class="drag" href="./">Artificial Analysis (API default)</a>
+  <a class="drag" href="summary.html">AI subscription costs</a>
 </div>
 <p class="muted">Drag a box onto your bookmarks bar. If the bar is hidden: Chrome and Edge
 Cmd/Ctrl+Shift+B, Safari View &gt; Show Favorites Bar, Firefox View &gt; Toolbars &gt; Bookmarks Toolbar.</p>
 
 <h2>Or paste the URL</h2>
-<div class="row" data-path="./"><strong>xhigh</strong><input readonly aria-label="xhigh URL"><button type="button">Copy URL</button></div>
-<div class="row" data-path="high/"><strong>high</strong><input readonly aria-label="high URL"><button type="button">Copy URL</button></div>
-<div class="row" data-path="medium/"><strong>medium</strong><input readonly aria-label="medium URL"><button type="button">Copy URL</button></div>
+<div class="row" data-path="./"><strong>Chart</strong><input readonly aria-label="Chart URL"><button type="button">Copy URL</button></div>
+<div class="row" data-path="summary.html"><strong>Costs</strong><input readonly aria-label="Costs URL"><button type="button">Copy URL</button></div>
 <ul>
   <li>Chrome: Cmd/Ctrl+Shift+O, the menu at the top right, Add new bookmark, paste.</li>
   <li>Firefox: Cmd/Ctrl+Shift+O, Organize, New Bookmark, paste.</li>
   <li>Safari has no add-by-URL, so use the drag links.</li>
 </ul>
 
-<p class="muted"><a href="summary.html">Top models at each effort level</a> ·
-<a href="./#info">See which models are swapped</a></p>
+<p class="muted"><a href="./#info">See which models the link swaps</a></p>
 
 <script>
   document.querySelectorAll(".row").forEach(function (row) {

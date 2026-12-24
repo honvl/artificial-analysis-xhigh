@@ -13,8 +13,14 @@ import aa_variants as av  # noqa: E402
 TODAY = date(2026, 11, 28)
 
 
-def record(slug, name, release, id=None):
-    return {"id": id or "id-" + slug, "slug": slug, "name": name, "release": {"slug": release}}
+def record(slug, name, release, effort=None, default="medium"):
+    return {
+        "id": "id-" + slug,
+        "slug": slug,
+        "name": name,
+        "effort": effort and {"slug": effort, "label": effort, "level": 1},
+        "release": {"slug": release, "defaultEffort": default and {"slug": default, "label": default}},
+    }
 
 
 def page(models, chunk_size=53):
@@ -24,8 +30,8 @@ def page(models, chunk_size=53):
 
 
 OPUS = [
-    record("opus", "Claude Opus 5.5 (Max, Default Fallback)", "opus"),
-    record("opus-xhigh", "Claude Opus 5.5 (Xhigh, Default Fallback)", "opus"),
+    record("opus", "Claude Opus 5.5 (Max, Default Fallback)", "opus", "max"),
+    record("opus-medium", "Claude Opus 5.5 (Medium, Default Fallback)", "opus"),  # effort only in the name
 ]
 BESIDE = record("astra", "GPT-6.2 Astra (Max)", "astra")  # charted next to it, not one of its variants
 
@@ -42,17 +48,35 @@ class Site:
         return page(self.pages.get(release, []))
 
 
-class ReleaseVariants(unittest.TestCase):
-    def test_only_the_release_s_own_variants(self):
-        got = av.release_variants(page(OPUS + [BESIDE]), "opus")
-        self.assertEqual([v["slug"] for v in got], ["opus", "opus-xhigh"])
-        self.assertEqual(got[1], {"id": "id-opus-xhigh", "slug": "opus-xhigh", "name": OPUS[1]["name"], "releaseSlug": "opus"})
+class ReleaseInfo(unittest.TestCase):
+    def test_only_the_release_s_own_variants_and_its_default(self):
+        got = av.release_info(page(OPUS + [BESIDE]), "opus")
+        self.assertEqual(got["default_effort"], "medium")
+        self.assertEqual([(v["slug"], v["effort"]) for v in got["variants"]], [("opus", "max"), ("opus-medium", "medium")])
+
+    def test_the_effort_field_wins_over_the_name(self):
+        got = av.release_info(page([record("beam", "Beam 1.0", "beam", "max", "max")]), "beam")
+        self.assertEqual(got["variants"][0]["effort"], "max")
 
     def test_a_page_without_them_is_a_parse_error(self):
         with self.assertRaises(common.ParseError):
-            av.release_variants(page([BESIDE]), "opus")
+            av.release_info(page([BESIDE]), "opus")
         with self.assertRaises(common.ParseError):
-            av.release_variants("<html></html>", "opus")
+            av.release_info("<html></html>", "opus")
+
+
+class AtDefault(unittest.TestCase):
+    def pick(self, default, *efforts):
+        variants = [{"id": str(i), "slug": f"m{i}", "name": "M", "effort": e} for i, e in enumerate(efforts)]
+        return [v["slug"] for v in av.at_default({"default_effort": default, "variants": variants})]
+
+    def test_the_variant_at_the_default(self):
+        self.assertEqual(self.pick("medium", "max", "medium", "low"), ["m1"])
+        self.assertEqual(self.pick("high", "max", "low"), [])  # never a neighbouring level
+
+    def test_no_default_given(self):
+        self.assertEqual(self.pick(None, None), ["m0"])  # a single setting is the default
+        self.assertEqual(self.pick(None, "max", "low"), [])  # no telling which
 
 
 class Refresh(unittest.TestCase):
@@ -79,15 +103,18 @@ class Refresh(unittest.TestCase):
         self.assertNotIn("gone", new)
         self.assertEqual(len(problems), 2)
 
-    def test_index_and_round_trip(self):
+    def test_round_trip(self):
         cache, _ = av.refresh({}, {"opus": set()}, TODAY, Site({"opus": OPUS}))
-        self.assertEqual({v["slug"]: v["releaseSlug"] for v in av.index(cache)}, {"opus": "opus", "opus-xhigh": "opus"})
         with tempfile.TemporaryDirectory() as tmp:
             path = Path(tmp) / "variants.json"
             self.assertTrue(av.save(cache, path))
             self.assertFalse(av.save(cache, path))
             self.assertEqual(av.load(path), cache)
-            path.write_text(json.dumps({"releases": {"bad": {"fetched": "x", "variants": []}, "ok": cache["opus"]}}))
+            path.write_text(json.dumps({"releases": {
+                "bad": {"fetched": "x", "default_effort": None, "variants": []},
+                "from-before-defaults": {"fetched": "2026-11-28", "variants": []},
+                "ok": cache["opus"],
+            }}))
             self.assertEqual(set(av.load(path)), {"ok"})
         self.assertEqual(av.load(None), {})
 

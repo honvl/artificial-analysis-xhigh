@@ -4,6 +4,10 @@ on:
   schedule:
     - cron: "17 */3 * * *"
   workflow_dispatch:
+  # Rebuild the site when the code that makes it changes. The job's own commits don't trigger this.
+  push:
+    branches: [main]
+    paths: ["*.py", ".github/workflows/update.yml"]
 
 permissions:
   contents: write
@@ -18,12 +22,12 @@ jobs:
     steps:
       - uses: actions/checkout@v4
 
-      # The links and the summary charts come from different pages. If one fails the other is
+      # The link and the subscription costs come from different pages. If one fails the other is
       # still committed, and the last step turns the run red so GitHub emails you.
-      - name: Regenerate links and charts
+      - name: Regenerate the site
         id: generate
         continue-on-error: true
-        run: python3 aa_xhigh.py --write docs --explain
+        run: python3 aa_default.py --write docs --explain
 
       - name: Commit if anything changed
         run: |
@@ -31,7 +35,7 @@ jobs:
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git add docs
           if ! git diff --cached --quiet; then
-            git commit -m "chore: update xhigh, high and medium links and charts"
+            git commit -m "chore: update link and subscription costs"
           elif [ $(( $(date +%s) - $(git log -1 --format=%ct) )) -gt 4320000 ]; then
             # GitHub disables scheduled workflows after 60 days without repo activity
             git commit --allow-empty -m "chore: keepalive"
@@ -41,5 +45,5 @@ jobs:
       - name: Fail the run if regeneration failed
         if: steps.generate.outcome == 'failure'
         run: |
-          echo "aa_xhigh.py failed, see the 'Regenerate links and charts' step" >&2
+          echo "aa_default.py failed, see the 'Regenerate the site' step" >&2
           exit 1

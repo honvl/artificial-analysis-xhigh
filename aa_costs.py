@@ -1,19 +1,10 @@
-"""What one full run of the Intelligence Index costs, at API prices and on a subscription.
+"""What one full run of the Intelligence Index costs at API prices.
 
-Artificial Analysis reports the cost of a full run of its index for every model variant. It
-sits in the data of each model's own page (``/models/<release>``), one page for all of a
-model's variants. (Until November 2026 it was read from comparison pages, two variants per
-page, but those now exist only for some pairs.) Costs only move when
-Artificial Analysis re-runs a model, so they are cached in ``costs.json`` and each entry is
-refreshed once it is a week old. A failed refresh keeps the old value.
-
-The subscription figure is Artificial Analysis's cost divided by how much more usage a plan
-gives than API list prices. Where Adam Holter's Priors (https://mypriors.com/adamholter) has a
-measured figure for the model itself, that is used (``MODEL_PLANS``); otherwise the lab's figure
-measured by Paweł Huryn by burning real plans (https://x.com/PawelHuryn/status/2107780775558979757)
-is (``PLANS``). Per-model figures matter: SemiAnalysis finds that what a $200 Claude plan buys
-depends heavily on the model and workload (https://x.com/SemiAnalysis_/status/2107252022424531076),
-and Holter's data shows the same (Fable 5.2 gets 12x on Claude Max 5x, Opus 5.5 59x on Claude Pro).
+Artificial Analysis reports the cost of a full run of its index for every model variant. It sits in
+the data of each model's own page (``/models/<release>``), one page for all of a model's variants.
+Costs only move when Artificial Analysis re-runs a model, so they are cached in ``costs.json`` and
+each entry is refreshed once it is a week old. A failed refresh keeps the old value. What the same
+run costs on a subscription comes from ``aa_priors``.
 """
 from __future__ import annotations
 
@@ -26,70 +17,8 @@ from typing import Callable
 
 from aa_common import ParseError, fetch, flight_payload, read_json, write_text
 from aa_variants import RELEASE_URL
+
 MAX_AGE_DAYS = 7
-
-# Lab (as Artificial Analysis names it) -> (plan, how many times more usage than API list prices it
-# gives). Only labs with a multiplier measured by burning the plan are listed. Left out on purpose:
-# Meta, whose lab-wide measurements are for Muse Spark 1.3, taken before Muse Wonder launched,
-# disagree with each other (about 11x to 51x for the $50 plan) and do not carry over to Muse Wonder
-# Full, which burns quota far faster and has no API price; and Google, for which nothing lab-wide
-# has been published. Their models get a figure only through MODEL_PLANS. Adding a lab is one line
-# here once someone measures it.
-PLANS: dict[str, tuple[str, float]] = {
-    "Anthropic": ("Claude Max 20x", 45.3),
-    "OpenAI": ("ChatGPT", 10.25),
-    "SpaceXAI": ("SuperGrok + X Premium+", 80.0),
-}
-
-# Model (Artificial Analysis release slug) -> (plan, multiplier), from Adam Holter's Priors
-# (https://mypriors.com/subsidies, linked from https://mypriors.com/adamholter), snapshot of
-# 2026-12-19. The multiplier is how much API value a dollar buys on the plan: the model's API list
-# price over the plan's fee divided by the tokens it allows, mostly from SemiAnalysis's
-# measurements of 2026-12-03 (https://x.com/SemiAnalysis_/status/2128294233232585031) and Real API
-# Pricing's (https://github.com/Fei-Craft/real-api-pricing, MIT). Each model is on the lab's own
-# plan that gives it the most; on a tie, the cheaper plan. SemiAnalysis measured after OpenAI's
-# 2026-11-26 billing fix, which made the same GPT-6.2 Astra and Sol work reach ChatGPT plan limits
-# 40% faster (https://x.com/thsottiaux/status/2125784147889393806), so no figure needs adjusting
-# for it any more. Left out on purpose: GPT-6.1 Terra, whose ChatGPT figure Priors only assumes;
-# its lab's figure in PLANS wins over an assumed one. Priors' other "assumed" entries are in
-# ASSUMED_PLANS below. A model not listed falls back to its lab in PLANS.
-MODEL_PLANS: dict[str, tuple[str, float]] = {
-    "claude-fable-5-2": ("Claude Max 5x", 12.3),  # the same on Claude Ultra
-    "claude-opus-5-5": ("Claude Pro", 58.9),
-    "claude-sonnet-5-5": ("Claude Ultra", 42.7),
-    "claude-haiku-5-5": ("Claude Pro", 46.7),
-    "gpt-6-3-astra": ("ChatGPT Pro 20x", 52.4),
-    "gpt-6-2-astra": ("ChatGPT Pro 20x", 17.7),
-    "gpt-6-2-sol": ("ChatGPT Pro 20x", 22.4),
-    "gpt-6-luna": ("ChatGPT Pro 10x", 13.5),
-    "gemini-4-neon": ("Google AI Ultra 20x", 52.2),
-    "gemini-4-hydrogen": ("Google AI Ultra 20x", 52.2),
-    # Priors gives Helium Hydrogen's figure (preliminary): Google counts both against a plan at
-    # their API price, which is the same for the two.
-    "gemini-helium": ("Google AI Ultra 20x", 52.2),
-    "gemini-4-carbon": ("Google AI Ultra 20x", 17.4),
-    "grok-4-7": ("X Premium", 26.1),
-    "muse-wonder": ("Muse Code Power", 10.1),  # not Muse Wonder Full, which has no figure
-}
-
-
-# Model -> (plan, multiplier) that Priors assumes rather than measures: Gemini 4 Argon, for which it
-# gives Gemini 4 Carbon's figure on every Google plan. Used only when there is no measured
-# figure, and drawn as an outlined bar, not a solid one.
-ASSUMED_PLANS: dict[str, tuple[str, float]] = {
-    "gemini-4-argon": ("Google AI Ultra 20x, assumed", 17.4),
-}
-
-
-def plan_for(lab: str, release: str) -> tuple[str, float] | None:
-    """The plan and multiplier for a model: its own measured figure, else its lab's, else an
-    assumed figure for the model, else None."""
-    return MODEL_PLANS.get(release) or PLANS.get(lab) or ASSUMED_PLANS.get(release)
-
-
-def is_assumed(lab: str, release: str) -> bool:
-    """True when the model's figure is an assumption, not a measurement."""
-    return release not in MODEL_PLANS and lab not in PLANS and release in ASSUMED_PLANS
 
 Fetcher = Callable[[str], str]
 
@@ -111,14 +40,6 @@ def _model_object(payload: str, slug: str) -> dict | None:
     return None
 
 
-# What the cache keeps per variant, each a positive number or None when the site has none:
-# usd      one full index run at API prices
-# ttfat_s  median time to the first answer token, seconds (includes thinking)
-# tps      median output speed, tokens per second
-# e2e_s    end-to-end response time: first answer token plus a 500-token answer, seconds
-FIELDS = ("usd", "ttfat_s", "tps", "e2e_s")
-
-
 def _num(value: object) -> float | None:
     if isinstance(value, (int, float)) and not isinstance(value, bool) and math.isfinite(value) and value > 0:
         return float(value)
@@ -130,32 +51,19 @@ def _total(obj: dict, key: str) -> float | None:
     return _num(v.get("total")) if isinstance(v, dict) else None
 
 
-def variant_facts(page: str, slugs: list[str]) -> dict[str, dict[str, float | None]]:
-    """Cost and speed facts for each of ``slugs`` that the page carries any of."""
+def full_run_costs(page: str, slugs: list[str]) -> dict[str, float]:
+    """The cost in USD of one full index run for each of ``slugs`` that the page carries."""
     payload = flight_payload(page)
-    found: dict[str, dict[str, float | None]] = {}
+    found = {}
     for slug in slugs:
-        obj = _model_object(payload, slug)
-        if obj is None:
-            continue
-        facts = {
-            "usd": _total(obj, "intelligenceIndexCost"),
-            "ttfat_s": _total(obj, "timeToFirstAnswerToken"),
-            "tps": _num((obj.get("timescaleData") or {}).get("medianOutputSpeed")),
-            "e2e_s": _total(obj, "endToEndResponseTime"),
-        }
-        if any(v is not None for v in facts.values()):
-            found[slug] = facts
+        cost = _total(_model_object(payload, slug) or {}, "intelligenceIndexCost")
+        if cost is not None:
+            found[slug] = cost
     return found
 
 
-def full_run_costs(page: str, slugs: list[str]) -> dict[str, float]:
-    """The cost in USD of one full index run for each of ``slugs`` that the page carries."""
-    return {s: f["usd"] for s, f in variant_facts(page, slugs).items() if f["usd"] is not None}
-
-
 def load(path: Path) -> dict[str, dict]:
-    """The cache: ``{slug: {"usd": ..., "ttfat_s": ..., "tps": ..., "e2e_s": ..., "fetched": "YYYY-MM-DD"}}``."""
+    """The cache: ``{slug: {"usd": ..., "fetched": "YYYY-MM-DD"}}``."""
     data = read_json(path) or {}
     runs = data.get("runs")
     return {k: v for k, v in runs.items() if _valid_entry(v)} if isinstance(runs, dict) else {}
@@ -164,7 +72,7 @@ def load(path: Path) -> dict[str, dict]:
 def _valid_entry(v: object) -> bool:
     if not (isinstance(v, dict) and isinstance(v.get("fetched"), str)):
         return False
-    if any(k in v and v[k] is not None and _num(v[k]) is None for k in FIELDS):
+    if _num(v.get("usd")) is None:
         return False
     try:
         date.fromisoformat(v["fetched"])
@@ -179,21 +87,11 @@ def save(cache: dict[str, dict], path: Path) -> bool:
 
 
 def usd_by_slug(cache: dict[str, dict]) -> dict[str, float]:
-    return {slug: v["usd"] for slug, v in cache.items() if v.get("usd") is not None}
-
-
-def speed_by_slug(cache: dict[str, dict]) -> dict[str, dict[str, float | None]]:
-    """``{slug: {"ttfat_s", "tps", "e2e_s"}}`` for variants with an end-to-end time."""
-    return {
-        slug: {k: v.get(k) for k in ("ttfat_s", "tps", "e2e_s")}
-        for slug, v in cache.items()
-        if v.get("e2e_s") is not None
-    }
+    return {slug: v["usd"] for slug, v in cache.items()}
 
 
 def _is_stale(entry: dict | None, today: date) -> bool:
-    """Missing, a week old, or written before a field existed (so it is fetched again once)."""
-    if entry is None or any(k not in entry for k in FIELDS):
+    if entry is None:
         return True
     return (today - date.fromisoformat(entry["fetched"])).days >= MAX_AGE_DAYS
 
@@ -207,10 +105,10 @@ def refresh(
 ) -> tuple[dict[str, dict], list[str]]:
     """Bring the cache up to date for ``wanted``, one model page per release.
 
-    Returns the new cache and a list of problems, one per failed request or slug the page did
-    not carry. Entries that could not be refreshed keep their old value.
+    Returns the new cache, holding only ``wanted``, and a list of problems, one per failed request
+    or slug the page did not carry. Entries that could not be refreshed keep their old value.
     """
-    new = {k: dict(v) for k, v in cache.items()}
+    new = {k: dict(v) for k, v in cache.items() if k in wanted}
     stale = [s for s in dict.fromkeys(wanted) if _is_stale(cache.get(s), today)]
     problems: list[str] = []
     by_release: dict[str, list[str]] = {}
@@ -222,14 +120,13 @@ def refresh(
             by_release.setdefault(release, []).append(slug)
     for release, slugs in by_release.items():
         try:
-            found = variant_facts(fetcher(RELEASE_URL.format(release=release)), slugs)
+            found = full_run_costs(fetcher(RELEASE_URL.format(release=release)), slugs)
         except (ParseError, OSError) as exc:
             problems.append(f"{release}: {exc}")
             continue
         for slug in slugs:
             if slug in found:
-                facts = {k: (round(v, 2) if v is not None else None) for k, v in found[slug].items()}
-                new[slug] = {**facts, "fetched": today.isoformat()}
+                new[slug] = {"usd": round(found[slug], 2), "fetched": today.isoformat()}
             else:
-                problems.append(f"{slug}: no cost or speed data on its model page")
+                problems.append(f"{slug}: no cost on its model page")
     return new, problems
