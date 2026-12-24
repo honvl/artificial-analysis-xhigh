@@ -100,16 +100,7 @@ class Render(unittest.TestCase):
 
 class Integration(unittest.TestCase):
     def test_write_charts_includes_coding(self):
-        import aa_xhigh as aa
-
-        models = [
-            {"slug": "opus", "name": "Claude Opus 5.5 (Max)", "intelligenceIndex": 57.6,
-             "modelCreatorName": "Anthropic", "modelCreatorColor": "#cc785c"},
-            {"slug": "muse", "name": "Muse Wonder (Max)", "intelligenceIndex": 52.4,
-             "modelCreatorName": "Meta", "modelCreatorColor": "#0089f4"},
-        ]
-        variants = [{"slug": m["slug"], "name": m["name"], "releaseSlug": m["slug"]} for m in models]
-        boards = ch.leaderboards(models, variants, grades=("max",), n=10)
+        entries = [ch.Entry("opus-medium", "Claude Opus 5.6 (Medium)", "Claude Opus 5.6", "Anthropic", "#cc785c", 58.9, "medium", "opus")]
         coding = cod.select_for_summary(cod.coding_agents(make_coding_page(OBJS)))
         state = cod.coding_state(coding)
         section = cod.render_coding_section(coding, "2030-01-01 00:00 UTC")
@@ -117,7 +108,7 @@ class Integration(unittest.TestCase):
             out = Path(tmp)
             self.assertTrue(
                 ch.write_charts(
-                    boards, out, now=datetime(2030, 1, 1, tzinfo=timezone.utc),
+                    entries, out, now=datetime(2030, 1, 1, tzinfo=timezone.utc),
                     coding_agents=state, coding_changed_at="2030-01-01 00:00 UTC",
                     coding_section=section,
                 )
@@ -132,7 +123,7 @@ class Integration(unittest.TestCase):
             # Idempotent when nothing changes.
             self.assertFalse(
                 ch.write_charts(
-                    boards, out, now=datetime(2031, 1, 1, tzinfo=timezone.utc),
+                    entries, out, now=datetime(2031, 1, 1, tzinfo=timezone.utc),
                     coding_agents=state, coding_changed_at="2030-01-01 00:00 UTC",
                     coding_section=section,
                 )

@@ -14,18 +14,19 @@ USER_AGENT = "Mozilla/5.0 (compatible; artificial-analysis-xhigh/1.0; +https://g
 ORDER = ("minimal", "low", "medium", "high", "xhigh", "max")
 EFFORTS = frozenset(ORDER)
 
-# The links we publish. The first is served at the site root, the rest in subfolders.
-LEVELS = ("xhigh", "high", "medium")
-
 
 class ParseError(RuntimeError):
     """A page no longer looks the way this code expects."""
 
 
-def fetch(url: str = SOURCE, timeout: int = 30) -> str:
+def fetch_bytes(url: str, timeout: int = 60) -> bytes:
     req = urllib.request.Request(url, headers={"User-Agent": USER_AGENT})
     with urllib.request.urlopen(req, timeout=timeout) as resp:
-        return resp.read().decode("utf-8")
+        return resp.read()
+
+
+def fetch(url: str = SOURCE, timeout: int = 30) -> str:
+    return fetch_bytes(url, timeout).decode("utf-8")
 
 
 def flight_payload(page: str) -> str:
@@ -84,12 +85,6 @@ def display_name(name: str) -> str:
     tokens = [t.strip() for t in m.group(1).split(",") if not t.strip().lower().endswith("fallback")]
     base = name[: m.start()].rstrip()
     return f"{base} ({', '.join(tokens)})" if tokens else base
-
-
-def level_href(level: str, prefix: str = "", suffix: str = "") -> str:
-    """Relative link to a level's page: the first level lives at the root, the rest in folders."""
-    sub = "" if level == LEVELS[0] else f"{level}/"
-    return ((prefix + sub) or "./") + suffix
 
 
 def read_json(path: Path) -> dict | None:

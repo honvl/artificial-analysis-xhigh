@@ -1,25 +1,16 @@
-"""Per-effort leaderboards: the top models at each effort level, drawn as SVG column charts.
+"""The top models at their API default effort, and what a run costs on a subscription.
 
-Scores, lab names and lab colors come from the leaderboard that Artificial Analysis embeds
-in its ``/leaderboards/models`` page. Variants of the same model are grouped by the release
-they belong to, and each chart shows every model at the best setting it has at or below that
-chart's level:
+Scores, lab names and lab colors come from the leaderboard that Artificial Analysis embeds in its
+``/leaderboards/models`` page. Each model is shown once, at the effort its lab's API uses when none
+is given, which Artificial Analysis records on the model's own page (see ``aa_variants``). That is
+the view of the "API Default" switch on its home page.
 
-* a model with a variant at the level is shown at that variant;
-* otherwise it is shown at its highest setting below the level, because that is the
-  best it can do (Gemini 4 Argon only has High, so it appears on the max, xhigh and
-  high charts);
-* a model with no effort setting at all can be anything up to max, so it appears only
-  on the max chart and is marked with a dagger.
-
-Every column wears its lab's own color, the one Artificial Analysis uses for that lab. Beside
-each column we know a subscription multiplier for (the model's own, else its lab's; see
-``aa_costs``) there is a thin bar: what one full run of the index costs on that subscription. It is a second measure, so it has its own
-labelled axis on the right, and that axis is shared by all four charts so the effort levels
-can be compared. The chart is a white card like Artificial Analysis's, with thin columns that
-have a 4px rounded cap, the value on the cap, a solid hairline grid, and a legend. Because lab
-colors can be close to each other, the lab is also named in each column's tooltip and in the
-table view on the summary page.
+Every column wears its lab's own color, the one Artificial Analysis uses for that lab. Beside each
+model that Priors has a plan for (see ``aa_priors``) there is a thin bar: what one full run of the
+index costs on that plan. It is a second measure, so it has its own labelled axis on the right, and
+the figure is printed under the column because the cheapest bars are too short to read. The chart is a white card like Artificial Analysis's, with thin columns that have a 4px rounded cap,
+the value on the cap, a solid hairline grid, and a legend. Because lab colors can be close to each
+other, the lab is also named in each column's tooltip and in the table on the summary page.
 """
 from __future__ import annotations
 
@@ -28,41 +19,32 @@ import json
 import math
 import re
 from dataclasses import dataclass
-from datetime import datetime, timezone
+from datetime import datetime, timedelta
 from pathlib import Path
+from typing import Callable
 
-from aa_common import (
-    LEVELS,
-    ORDER,
-    ParseError,
-    display_name,
-    flight_payload,
-    level_href,
-    parse_label,
-    read_json,
-    write_text,
-)
-from aa_costs import ASSUMED_PLANS, MODEL_PLANS, PLANS, is_assumed, plan_for
-from aa_variants import initial_models, release_of
+from aa_common import ParseError, display_name, flight_payload, parse_label, read_json, write_text
+from aa_priors import MEASURED, Plan, Plans
+from aa_variants import at_default, initial_models, release_of
 
 LEADERBOARD_URL = "https://artificialanalysis.ai/leaderboards/models"
-GRADES = ("max", "xhigh", "high", "medium")
-TOP_N = 10
+TOP_N = 12  # as many as Artificial Analysis's own home page shows
 NEUTRAL = "#898781"  # a lab the site gives no usable color
 THIN_COLOR = "#52514e"  # the cost bars: one neutral, since they are a measure, not a lab
 THIN_LABEL = "Cost of one full index run on a subscription (right axis)"
-ASSUMED_LABEL = "Cost from an assumed figure (dashed)"
+DASHED_LABEL = "Dashed: estimated or preliminary plan figure"
+TITLE = "Top models at API default effort"
 
-# Geometry of one chart, in SVG user units. The plot starts lower when the legend wraps.
+# Geometry of the chart, in SVG user units. The plot starts lower when the legend wraps.
 W, LEFT, RIGHT = 760, 128, 24
 RIGHT_AXIS = 60  # room on the right for the dollar axis when cost bars are drawn
 TOP, PLOT_H, LABEL_BAND = 92, 240, 150
+COST_ROW = 20  # the line of dollar figures between the baseline and the model names
 LEGEND_ROW = 16
 MAX_BAR = 24  # columns are capped at 24px; the rest of the slot is air
 THIN_BAR = 8
 BAR_GAP = 2  # surface gap between the two touching bars
 LABEL_CHARS = 34
-UNLABELLED = " †"
 
 # Always light: a white card with a hairline border, like Artificial Analysis.
 STYLE = """
@@ -72,12 +54,12 @@ STYLE = """
 .aa-chart .grid{stroke:var(--grid);stroke-width:1}
 .aa-chart .axis{stroke:var(--axis);stroke-width:1}
 .aa-chart .title{fill:var(--ink);font-size:16px;font-weight:600}
-.aa-chart .sub,.aa-chart .tick,.aa-chart .credit,.aa-chart .note{fill:var(--muted);font-size:11px}
+.aa-chart .sub,.aa-chart .tick,.aa-chart .credit{fill:var(--muted);font-size:11px}
 .aa-chart .sub{font-size:12px;fill:var(--ink2)}
 .aa-chart .lbl{fill:var(--ink2);font-size:11px}
 .aa-chart .val{fill:var(--ink);font-size:12px;font-weight:600}
+.aa-chart .cost{fill:var(--ink);font-size:11px}
 .aa-chart .legend{fill:var(--ink2);font-size:12px}
-.aa-chart .tval{fill:var(--ink2);font-size:9px}
 """.strip()
 
 _HEX = re.compile(r"#([0-9a-fA-F]{6}|[0-9a-fA-F]{3})")
@@ -102,16 +84,19 @@ class Entry:
     lab: str
     color: str  # the lab's color, as a lowercase 6-digit hex
     score: float
-    effort: str | None  # the setting this entry is at, None when Artificial Analysis labels none
-    release: str = ""  # the model it is a variant of, as Artificial Analysis slugs it
+    effort: str | None  # the default effort, None when Artificial Analysis gives none
+    release: str  # the model it is a variant of, as Artificial Analysis slugs it
 
 
 @dataclass(frozen=True)
 class Cost:
     api: float  # one full index run at API prices, USD
-    sub: float  # the same run paid from the lab's subscription, USD
-    plan: str
-    assumed: bool = False  # the multiplier is an assumption, not a measurement
+    sub: float  # the same run paid from the subscription, USD
+    plan: Plan
+
+    @property
+    def measured(self) -> bool:
+        return self.plan.status == MEASURED
 
 
 # --- reading the leaderboard -------------------------------------------------
@@ -131,10 +116,6 @@ def leaderboard_models(page: str) -> list[dict]:
     return usable
 
 
-def _key(m: dict) -> str:
-    return m["slug"] if isinstance(m.get("slug"), str) else m["id"]
-
-
 def short_name(name: str) -> str:
     """Drop the effort tag and any fallback note from a name: "GPT-6 Astra (Xhigh)" -> "GPT-6 Astra"."""
     name = display_name(name)
@@ -148,142 +129,54 @@ def short_name(name: str) -> str:
     return f"{base} ({', '.join(rest)})" if rest else base
 
 
-def _pick(candidates: list[Entry], grade: str) -> Entry | None:
-    """The entry that represents a model on the ``grade`` chart, if it belongs there at all."""
-    rank = ORDER.index(grade)
-    labelled = [c for c in candidates if c.effort]
-    if labelled:
-        eligible = [c for c in labelled if ORDER.index(c.effort) <= rank]
-        if not eligible:
-            return None  # every setting it has is above this level
-        best = max(ORDER.index(c.effort) for c in eligible)
-        return max((c for c in eligible if ORDER.index(c.effort) == best), key=lambda c: (c.score, c.name))
-    if grade != ORDER[-1]:
-        return None  # an unlabelled setting could be anything up to max, so only the max chart can hold it
-    reasoning = [c for c in candidates if "non-reasoning" not in c.name.lower()]
-    return max(reasoning, key=lambda c: (c.score, c.name)) if reasoning else None
+def _score(m: dict) -> float | None:
+    v = m["intelligenceIndex"]
+    return float(v) if isinstance(v, (int, float)) and not isinstance(v, bool) and math.isfinite(v) else None
 
 
-def families(models: list[dict], variants: list[dict]) -> dict[str, list[Entry]]:
-    """Every scored variant, grouped by the release (model) it belongs to.
+def top_models(
+    models: list[dict], lookup: Callable[[str, set[str]], dict], n: int = TOP_N
+) -> tuple[list[Entry], list[str]]:
+    """The ``n`` highest-scoring models at their API default effort, and a list of problems.
 
-    ``variants`` is a ``{slug, name, releaseSlug}`` list, with an ``id`` where known, that
-    gives each leaderboard entry its slug when the leaderboard only has an id. An entry whose
-    slug is unknown keeps its id in place of a slug; one with no known release stands alone.
+    ``lookup(release, variant_ids)`` returns the model's ``aa_variants`` cache entry; it costs a
+    request, so it is asked only while a model could still make the list: a model's best score at
+    any effort bounds what it can score at its default.
     """
-    slug_of = {v["id"]: v["slug"] for v in variants if v.get("id")}
-    release_by_slug = {v["slug"]: v["releaseSlug"] for v in variants}
-    grouped: dict[str, list[Entry]] = {}
+    grouped: dict[str, list[dict]] = {}
     for m in models:
-        score = m["intelligenceIndex"]
-        if isinstance(score, bool) or not isinstance(score, (int, float)):
+        if release_of(m) and isinstance(m.get("id"), str) and _score(m) is not None:
+            grouped.setdefault(release_of(m), []).append(m)
+    best = {r: max(map(_score, ms)) for r, ms in grouped.items()}
+    entries: list[Entry] = []
+    problems: list[str] = []
+    for release in sorted(best, key=lambda r: (-best[r], r)):
+        if len(entries) >= n and sorted((e.score for e in entries), reverse=True)[n - 1] >= round(best[release], 1):
+            break
+        info = lookup(release, {m["id"] for m in grouped[release]})
+        wanted = {v["id"]: v for v in at_default(info)}
+        scored = [m for m in grouped[release] if m["id"] in wanted]
+        if not scored:
+            problems.append(f"{release}: no score at its default effort ({info['default_effort'] or 'not given'}), left out")
             continue
-        slug = m["slug"] if isinstance(m.get("slug"), str) else slug_of.get(m["id"], m["id"])
-        entry = Entry(
-            slug=slug,
-            name=m["name"],
-            label=short_name(m["name"]),
-            lab=m.get("modelCreatorName") or "",
-            color=clean_color(m.get("modelCreatorColor")),
-            score=round(float(score), 1),
-            effort=parse_label(m["name"]).effort,
-            release=release_of(m) or release_by_slug.get(slug) or slug,
+        m = max(scored, key=lambda m: (_score(m), m["name"]))
+        v = wanted[m["id"]]
+        entries.append(
+            Entry(
+                slug=v["slug"],
+                name=m["name"],
+                label=short_name(m["name"]),
+                lab=m.get("modelCreatorName") or "",
+                color=clean_color(m.get("modelCreatorColor")),
+                score=round(_score(m), 1),
+                effort=info["default_effort"],
+                release=release,
+            )
         )
-        grouped.setdefault(entry.release, []).append(entry)
-    return grouped
-
-
-def needed_releases(models: list[dict], variants: list[dict]) -> dict[str, set[str]]:
-    """The models whose own page must be read to give the charts' columns their slugs: every
-    release that has a column on a chart or the step-down chart, with the ids of all its
-    leaderboard variants. Read before the charts are drawn, from a first pass without slugs."""
-    boards = leaderboards(models, variants)
-    pairs = step_down_pairs(models, variants)
-    shown = {e.slug for rows in boards.values() for e in rows} | {e.slug for p in pairs for e in (p.best, p.nxt)}
-    slug_of = {v["id"]: v["slug"] for v in variants if v.get("id")}
-    needed: dict[str, set[str]] = {}
-    for m in models:
-        release = release_of(m)
-        if release and isinstance(m.get("id"), str) and slug_of.get(m["id"], m["id"]) in shown:
-            needed[release] = set()
-    for m in models:
-        release = release_of(m)
-        if release in needed and isinstance(m.get("id"), str):
-            needed[release].add(m["id"])
-    return needed
-
-
-def leaderboards(
-    models: list[dict], variants: list[dict], grades: tuple[str, ...] = GRADES, n: int = TOP_N
-) -> dict[str, list[Entry]]:
-    """Top ``n`` models by Intelligence Index on each effort level's chart."""
-    grouped = families(models, variants)
-    boards: dict[str, list[Entry]] = {}
-    for grade in grades:
-        picked = [e for e in (_pick(c, grade) for c in grouped.values()) if e]
-        picked.sort(key=lambda e: (-e.score, e.name))
-        if not picked:
-            raise ParseError(f"no models on the {grade} chart")
-        boards[grade] = picked[:n]
-    return boards
-
-
-# --- best model one level down vs the next model -----------------------------
-
-# (level of the lab's best model, level of its next model): the best one always one step lower.
-STEPS = (("medium", "high"), ("high", "xhigh"), ("xhigh", "max"))
-
-# Best model's release -> its next model's release, where the lab's lineup says which model is one
-# down and the scores would pick another. Gemini 4 Carbon edges out Gemini Helium on the index, but
-# Helium is the model one level down from Gemini 4 Neon.
-NEXT_MODEL: dict[str, str] = {
-    "gemini-4-neon": "gemini-helium",
-}
-
-
-@dataclass(frozen=True)
-class Pair:
-    lab: str
-    low: str  # the best model's level
-    high: str  # the next model's level
-    best: Entry
-    nxt: Entry
-
-
-def _at(family: list[Entry], level: str) -> Entry | None:
-    hits = [e for e in family if e.effort == level]
-    return max(hits, key=lambda e: (e.score, e.name)) if hits else None
-
-
-def step_down_pairs(
-    models: list[dict],
-    variants: list[dict],
-    steps: tuple[tuple[str, str], ...] = STEPS,
-    next_model: dict[str, str] = NEXT_MODEL,
-) -> list[Pair]:
-    """For each lab, its best model one effort level below its next model, at every step where
-    both settings exist. "Best" and "next" rank the lab's models by their highest score at any
-    labelled level, unless ``next_model`` names the best model's next one; models with no
-    labelled level cannot be paired."""
-    by_lab: dict[str, list[list[Entry]]] = {}
-    for family in families(models, variants).values():
-        labelled = [e for e in family if e.effort]
-        if labelled:
-            by_lab.setdefault(labelled[0].lab, []).append(labelled)
-    ranked = []
-    for lab, fams in by_lab.items():
-        fams.sort(key=lambda f: (-max(e.score for e in f), min(e.name for e in f)))
-        if len(fams) >= 2:
-            named = next_model.get(fams[0][0].release)
-            nxt = next((f for f in fams[1:] if f[0].release == named), fams[1])
-            ranked.append((max(e.score for e in fams[0]), lab, fams[0], nxt))
-    pairs = []
-    for _, lab, best, nxt in sorted(ranked, key=lambda r: (-r[0], r[1])):
-        for low, high in steps:
-            a, b = _at(best, low), _at(nxt, high)
-            if a and b:
-                pairs.append(Pair(lab, low, high, a, b))
-    return pairs
+    if not entries:
+        raise ParseError("no models with a score at their default effort")
+    entries.sort(key=lambda e: (-e.score, e.name))
+    return entries[:n], problems
 
 
 # --- subscription cost -------------------------------------------------------
@@ -297,28 +190,14 @@ def usd(value: float) -> str:
     return f"${value:.2f}"
 
 
-def subscription_cost(e: Entry, runs: dict[str, float]) -> Cost | None:
-    """What a full index run costs for ``e`` on its plan, or None when we have no measured
-    multiplier for the model or its lab, or no cost for this variant. ``runs`` maps a slug to the
-    API cost."""
-    plan = plan_for(e.lab, e.release)
+def subscription_cost(e: Entry, runs: dict[str, float], plans: Plans | None, now: datetime) -> Cost | None:
+    """What a full index run costs for ``e`` on its plan, or None without a plan or a run cost.
+    ``runs`` maps a slug to the API cost."""
+    plan = plans.by_release.get(e.release) if plans else None
     api = runs.get(e.slug)
     if plan is None or api is None:
         return None
-    return Cost(api, api / plan[1], plan[0], is_assumed(e.lab, e.release))
-
-
-def wanted_slugs(boards: dict[str, list[Entry]]) -> list[str]:
-    """The variants whose full-run cost the cost bars need: every column with a plan."""
-    return list(dict.fromkeys(e.slug for rows in boards.values() for e in rows if plan_for(e.lab, e.release)))
-
-
-def cost_axis(boards: dict[str, list[Entry]], runs: dict[str, float]) -> tuple[int, int] | None:
-    """Tick step and maximum of the dollar axis, shared by every chart so effort levels compare."""
-    values = [c.sub for rows in boards.values() for e in rows if (c := subscription_cost(e, runs))]
-    if not values:
-        return None
-    return _nice(max(values))
+    return Cost(api, api / plan.multiple(now), plan)
 
 
 def _nice(top: float) -> tuple[int, int]:
@@ -338,11 +217,9 @@ def _clip(text: str, limit: int) -> str:
     return text if len(text) <= limit else text[: limit - 1].rstrip() + "…"
 
 
-def axis_label(e: Entry, grade: str) -> str:
-    """The label under a column. A model not at the chart's level says what it is at."""
+def axis_label(e: Entry) -> str:
+    """The label under a column: the model and its default effort."""
     if e.effort is None:
-        return _clip(e.label, LABEL_CHARS - len(UNLABELLED)) + UNLABELLED
-    if e.effort == grade:
         return _clip(e.label, LABEL_CHARS)
     if e.label.endswith(")"):
         body, tag = e.label[:-1], f", {e.effort})"
@@ -351,32 +228,19 @@ def axis_label(e: Entry, grade: str) -> str:
     return _clip(body, LABEL_CHARS - len(tag)) + tag
 
 
-def footnote(grade: str, entries: list[Entry]) -> str:
-    parts = []
-    if any(e.effort and e.effort != grade for e in entries):
-        parts.append(f"Level in brackets: the model's highest setting below {grade}")
-    if any(e.effort is None for e in entries):
-        parts.append("† effort not labelled by Artificial Analysis")
-    return " · ".join(parts)
-
-
 def legend_items(
-    entries: list[Entry],
-    thin_label: str | None = None,
-    extra: tuple[tuple[str, str, int], ...] = (),
-    assumed: bool = False,
+    entries: list[Entry], thin: bool = False, dashed: bool = False
 ) -> tuple[list[tuple[float, int, str, str, int]], int]:
-    """One swatch per lab in the chart, in rank order, then any ``extra`` keys and the cost bar's
-    key (and, with ``assumed``, the outlined key for assumed figures), wrapped to the chart width.
-    Returns ``([(x, row, fill, name, swatch_width), ...], row_count)``."""
+    """One swatch per lab in the chart, in rank order, then the cost bar's key and the dashed one,
+    wrapped to the chart width. Returns ``([(x, row, fill, name, swatch_width), ...], row_count)``."""
     labs: dict[str, str] = {}
     for e in entries:
         labs.setdefault(e.lab or "Unknown", e.color)
-    keys = [(name, color, 10) for name, color in labs.items()] + list(extra)
-    if thin_label:
-        keys.append((thin_label, THIN_COLOR, THIN_BAR // 2))
-        if assumed:
-            keys.append((ASSUMED_LABEL, "none", THIN_BAR // 2))
+    keys = [(name, color, 10) for name, color in labs.items()]
+    if thin:
+        keys.append((THIN_LABEL, THIN_COLOR, THIN_BAR // 2))
+    if thin and dashed:
+        keys.append((DASHED_LABEL, "none", THIN_BAR // 2))
     items, x, row = [], 24.0, 0
     for name, color, swatch in keys:
         width = 16 + len(name) * 6.6
@@ -388,18 +252,18 @@ def legend_items(
 
 
 def _swatch(x: float, y: float, width: int, fill: str) -> str:
-    if fill == "none":  # the assumed-figure key: an outline, like its bars
-        return f'<rect x="{x + 0.5:.1f}" y="{y + 0.5}" width="{width - 1}" height="9" rx="2" {ASSUMED_STYLE}/>'
+    if fill == "none":  # the dashed key: an outline, like its bars
+        return f'<rect x="{x + 0.5:.1f}" y="{y + 0.5}" width="{width - 1}" height="9" rx="2" {DASHED}/>'
     return f'<rect x="{x:.1f}" y="{y}" width="{width}" height="10" rx="2" fill="{fill}"/>'
 
 
-ASSUMED_STYLE = f'fill="#ffffff" stroke="{THIN_COLOR}" stroke-width="1" stroke-dasharray="2 1.5"'
+DASHED = f'fill="#ffffff" stroke="{THIN_COLOR}" stroke-width="1" stroke-dasharray="2 1.5"'
 
 
-def _cost_bar(x: float, top: float, base: float, c: "Cost") -> str:
-    """The thin cost bar: solid for a measured figure, a dashed outline for an assumed one."""
-    if c.assumed:
-        return f'<path {ASSUMED_STYLE} d="{_column(x + 0.5, THIN_BAR - 1, top + 0.5, base)}"/>'
+def _cost_bar(x: float, top: float, base: float, c: Cost) -> str:
+    """The thin cost bar: solid for a measured figure, a dashed outline for any other."""
+    if not c.measured:
+        return f'<path {DASHED} d="{_column(x + 0.5, THIN_BAR - 1, top + 0.5, base)}"/>'
     return f'<path fill="{THIN_COLOR}" d="{_column(x, THIN_BAR, top, base)}"/>'
 
 
@@ -418,45 +282,43 @@ def _column(x: float, width: float, top: float, base: float) -> str:
     )
 
 
-def render_svg(
-    grade: str,
-    entries: list[Entry],
-    runs: dict[str, float] | None = None,
-    axis: tuple[int, int] | None = None,
-) -> str:
-    """One chart. With ``runs`` (slug -> full-run API cost) and ``axis`` (the shared dollar axis),
-    each column of a lab with a subscription plan gets a thin cost bar beside it."""
-    n = len(entries)
-    costs = [subscription_cost(e, runs or {}) for e in entries]
-    thin = axis is not None and any(costs)
+def cost_text(c: Cost) -> str:
+    kind = "" if c.measured else f", {c.plan.status}"
+    return f"{usd(c.sub)} on {c.plan.name}{kind}"
+
+
+def render_svg(entries: list[Entry], costs: list[Cost | None] | None = None) -> str:
+    """The chart. Each entry with a cost gets a thin bar beside its column."""
+    costs = costs or [None] * len(entries)
+    thin = any(costs)
+    axis = _nice(max(c.sub for c in costs if c)) if thin else None
     right = RIGHT_AXIS if thin else RIGHT
-    legend, rows = legend_items(entries, THIN_LABEL if thin else None, assumed=any(c and c.assumed for c in costs))
+    legend, rows = legend_items(entries, thin, any(c and not c.measured for c in costs))
     plot_top = TOP + LEGEND_ROW * (rows - 1)
     base = plot_top + PLOT_H
-    height = base + LABEL_BAND
+    label_y = base + 12 + (COST_ROW if thin else 0)
+    height = label_y - 12 + LABEL_BAND
     step, ymax = _scale(max(e.score for e in entries))
-    slot = min((W - LEFT - right) / n, 90)
+    slot = min((W - LEFT - right) / len(entries), 90)
     bar_w = min(float(MAX_BAR), slot * 0.45)
     group_w = bar_w + (BAR_GAP + THIN_BAR if thin else 0)
-    title = f"Top models at {grade} effort"
-    subtitle = "Artificial Analysis Intelligence Index, higher is better"
     desc = "; ".join(
-        f"{i}. {display_name(e.name)}, {e.lab}: {e.score:.1f}"
-        + ("" if e.effort else " (effort not labelled)")
-        + (f", full index run on {c.plan} {usd(c.sub)}" if c and thin else "")
+        f"{i}. {axis_label(e)}, {e.lab}: {e.score:.1f}" + (f", full index run {cost_text(c)}" if c else "")
         for i, (e, c) in enumerate(zip(entries, costs), 1)
     )
 
     out = [
         f'<svg xmlns="http://www.w3.org/2000/svg" class="aa-chart" viewBox="0 0 {W} {height}" width="{W}" height="{height}"'
-        f' role="img" aria-labelledby="t-{grade} d-{grade}">',
-        f'<title id="t-{grade}">{_esc(title)}</title>',
-        f'<desc id="d-{grade}">{_esc(desc)}</desc>',
+        ' role="img" aria-labelledby="t-default d-default">',
+        f'<title id="t-default">{_esc(TITLE)}</title>',
+        f'<desc id="d-default">{_esc(desc)}</desc>',
         f"<style>{STYLE}</style>",
         f'<rect class="surface" x="0.5" y="0.5" width="{W - 1}" height="{height - 1}" rx="12"/>',
-        f'<text class="title" x="24" y="34">{_esc(title)}</text>',
-        f'<text class="credit" x="{W - 24}" y="34" text-anchor="end">Data: artificialanalysis.ai</text>',
-        f'<text class="sub" x="24" y="54">{_esc(subtitle)}</text>',
+        f'<text class="title" x="24" y="34">{_esc(TITLE)}</text>',
+        f'<text class="credit" x="{W - 24}" y="34" text-anchor="end">Data: artificialanalysis.ai'
+        + (", mypriors.com" if thin else "")
+        + "</text>",
+        '<text class="sub" x="24" y="54">Artificial Analysis Intelligence Index, higher is better</text>',
     ]
 
     for x, row, fill, name, swatch in legend:
@@ -469,166 +331,34 @@ def render_svg(
         out.append(f'<line class="{"axis" if t == 0 else "grid"}" x1="{LEFT}" x2="{W - right}" y1="{y:.1f}" y2="{y:.1f}"/>')
         out.append(f'<text class="tick" x="{LEFT - 8}" y="{y + 4:.1f}" text-anchor="end">{t}</text>')
 
-    if thin:
+    if axis:
         cstep, cmax = axis
         out.append(f'<line class="axis" x1="{W - right}" x2="{W - right}" y1="{plot_top}" y2="{base}"/>')
         for t in range(0, cmax + 1, cstep):
             y = base - t / cmax * PLOT_H
             out.append(f'<line class="axis" x1="{W - right}" x2="{W - right + 4}" y1="{y:.1f}" y2="{y:.1f}"/>')
             out.append(f'<text class="tick" x="{W - right + 8}" y="{y + 4:.1f}">${t:,}</text>')
+        out.append(f'<text class="tick" x="{LEFT - 8}" y="{base + 17}" text-anchor="end">Cost of a run</text>')
 
     for i, (e, c) in enumerate(zip(entries, costs)):
         slot_x = LEFT + i * slot
         left_edge = slot_x + slot / 2 - group_w / 2
         cx = left_edge + bar_w / 2
         top = base - e.score / ymax * PLOT_H
-        tip = f"{display_name(e.name)}, {e.lab}: {e.score:.1f}"
+        tip = f"{axis_label(e)}, {e.lab}: {e.score:.1f}"
         shapes = f'<path fill="{e.color}" d="{_column(left_edge, bar_w, top, base)}"/>'
-        if thin and c:
-            tip += f" · one full index run costs {usd(c.sub)} on {c.plan} ({usd(c.api)} at API prices)"
-            cost_top = base - c.sub / axis[1] * PLOT_H
-            shapes += _cost_bar(left_edge + bar_w + BAR_GAP, cost_top, base, c)
+        if axis:
+            shapes += f'<text class="cost" x="{slot_x + slot / 2:.1f}" y="{base + 17}" text-anchor="middle">{usd(c.sub) if c else "–"}</text>'
+        if axis and c:
+            tip += f" · one full index run costs {cost_text(c)} ({usd(c.api)} at API prices)"
+            shapes += _cost_bar(left_edge + bar_w + BAR_GAP, base - c.sub / axis[1] * PLOT_H, base, c)
         out.append(
             f"<g><title>{_esc(tip)}</title>"
             f'<rect x="{slot_x:.1f}" y="{plot_top}" width="{slot:.1f}" height="{PLOT_H}" fill="transparent"/>'
             f"{shapes}"
             f'<text class="val" x="{cx:.1f}" y="{top - 6:.1f}" text-anchor="middle">{e.score:.1f}</text>'
-            f'<text class="lbl" transform="translate({cx:.1f} {base + 12:.1f}) rotate(-45)" text-anchor="end">'
-            f"{_esc(axis_label(e, grade))}</text></g>"
-        )
-
-    note = footnote(grade, entries)
-    if note:
-        out.append(f'<text class="note" x="24" y="{height - 14}">{_esc(note)}</text>')
-    out.append("</svg>")
-    return "\n".join(out)
-
-
-def svg_file(
-    grade: str, entries: list[Entry], runs: dict[str, float] | None = None, axis: tuple[int, int] | None = None
-) -> str:
-    return '<?xml version="1.0" encoding="UTF-8"?>\n' + render_svg(grade, entries, runs, axis) + "\n"
-
-
-def tint(color: str, amount: float = 0.5) -> str:
-    """``color`` mixed with white: the lighter shade marks a lab's next model."""
-    rgb = [int(color[i : i + 2], 16) for i in (1, 3, 5)]
-    return "#" + "".join(f"{round(c + (255 - c) * amount):02x}" for c in rgb)
-
-
-def pair_label(e: Entry) -> str:
-    """'Claude Opus 5.5 · high': the model without its qualifier, then the level."""
-    return _clip(re.sub(r"\s*\([^()]*\)\s*$", "", e.label), LABEL_CHARS - len(f" · {e.effort}")) + f" · {e.effort}"
-
-
-PAIRS_TITLE = "Best model one level down vs the next model"
-NEXT_KEY = "Lighter shade: the lab's next model"
-TIME_BAR = 6
-TIME_COLOR = "#6f7f96"  # a cool slate, apart from the warm grays of the cost bar and the next-model key
-TIME_LABEL = "End-to-end response time in seconds, lower is better (first answer token + 500 tokens)"
-
-
-def speed_text(s: dict[str, float | None]) -> str:
-    parts = []
-    if s.get("ttfat_s") is not None:
-        parts.append(f"first answer token {s['ttfat_s']:.1f} s")
-    if s.get("tps") is not None:
-        parts.append(f"{s['tps']:.0f} tokens/s")
-    parts.append(f"end-to-end {s['e2e_s']:.1f} s")
-    return ", ".join(parts)
-
-
-def render_pairs_svg(
-    pairs: list[Pair],
-    runs: dict[str, float] | None = None,
-    axis: tuple[int, int] | None = None,
-    speeds: dict[str, dict[str, float | None]] | None = None,
-) -> str:
-    """Each lab's best model one effort level below its next model, as pairs of columns.
-
-    The best model wears the lab's color, the next model a lighter shade of it, and pairs are
-    separated by a gap. Thin cost bars and the dollar axis work as on the level charts. With
-    ``speeds`` (slug -> ttfat_s, tps, e2e_s) a third, slate bar shows the end-to-end response
-    time, labelled in seconds on its own scale, since staying in the flow depends on it.
-    """
-    if not pairs:
-        raise ValueError("no pairs to draw")
-    entries = [e for p in pairs for e in (p.best, p.nxt)]
-    costs = [subscription_cost(e, runs or {}) for e in entries]
-    thin = axis is not None and any(costs)
-    times = [(speeds or {}).get(e.slug) for e in entries]
-    timed = any(times)
-    tmax = _nice(max(t["e2e_s"] for t in times if t))[1] if timed else 0
-    right = RIGHT_AXIS if thin else RIGHT
-    keys = [(NEXT_KEY, tint(THIN_COLOR), 10)] + ([(TIME_LABEL, TIME_COLOR, TIME_BAR)] if timed else [])
-    legend, rows = legend_items(entries, THIN_LABEL if thin else None, tuple(keys), any(c and c.assumed for c in costs))
-    plot_top = TOP + LEGEND_ROW * (rows - 1)
-    base = plot_top + PLOT_H
-    height = base + LABEL_BAND
-    step, ymax = _scale(max(e.score for e in entries))
-    group_gap = 0.5  # in slots
-    slot = (W - LEFT - right) / (len(entries) + group_gap * (len(pairs) - 1))
-    bar_w = min(float(MAX_BAR), slot * 0.4)
-    group_w = bar_w + (BAR_GAP + THIN_BAR if thin else 0) + (BAR_GAP + TIME_BAR if timed else 0)
-    subtitle = "Intelligence Index. Each pair: a lab's best model one effort level below its next model"
-    desc = "; ".join(
-        f"{p.lab}: {display_name(p.best.name)} {p.best.score:.1f} vs {display_name(p.nxt.name)} {p.nxt.score:.1f}" for p in pairs
-    )
-
-    out = [
-        f'<svg xmlns="http://www.w3.org/2000/svg" class="aa-chart" viewBox="0 0 {W} {height}" width="{W}" height="{height}"'
-        ' role="img" aria-labelledby="t-pairs d-pairs">',
-        f'<title id="t-pairs">{_esc(PAIRS_TITLE)}</title>',
-        f'<desc id="d-pairs">{_esc(desc)}</desc>',
-        f"<style>{STYLE}</style>",
-        f'<rect class="surface" x="0.5" y="0.5" width="{W - 1}" height="{height - 1}" rx="12"/>',
-        f'<text class="title" x="24" y="34">{_esc(PAIRS_TITLE)}</text>',
-        f'<text class="credit" x="{W - 24}" y="34" text-anchor="end">Data: artificialanalysis.ai</text>',
-        f'<text class="sub" x="24" y="54">{_esc(subtitle)}</text>',
-    ]
-    for x, row, fill, name, swatch in legend:
-        y = LEGEND_ROW * row
-        out.append(_swatch(x, 64 + y, swatch, fill))
-        out.append(f'<text class="legend" x="{x + 16:.1f}" y="{73 + y}">{_esc(name)}</text>')
-    for t in range(0, ymax + 1, step):
-        y = base - t / ymax * PLOT_H
-        out.append(f'<line class="{"axis" if t == 0 else "grid"}" x1="{LEFT}" x2="{W - right}" y1="{y:.1f}" y2="{y:.1f}"/>')
-        out.append(f'<text class="tick" x="{LEFT - 8}" y="{y + 4:.1f}" text-anchor="end">{t}</text>')
-    if thin:
-        cstep, cmax = axis
-        out.append(f'<line class="axis" x1="{W - right}" x2="{W - right}" y1="{plot_top}" y2="{base}"/>')
-        for t in range(0, cmax + 1, cstep):
-            y = base - t / cmax * PLOT_H
-            out.append(f'<line class="axis" x1="{W - right}" x2="{W - right + 4}" y1="{y:.1f}" y2="{y:.1f}"/>')
-            out.append(f'<text class="tick" x="{W - right + 8}" y="{y + 4:.1f}">${t:,}</text>')
-
-    for i, (e, c, t) in enumerate(zip(entries, costs, times)):
-        slot_x = LEFT + (i + group_gap * (i // 2)) * slot
-        left_edge = slot_x + slot / 2 - group_w / 2
-        cx = left_edge + bar_w / 2
-        top = base - e.score / ymax * PLOT_H
-        fill = e.color if i % 2 == 0 else tint(e.color)
-        tip = f"{display_name(e.name)}, {e.lab}: {e.score:.1f}"
-        shapes = f'<path fill="{fill}" d="{_column(left_edge, bar_w, top, base)}"/>'
-        x = left_edge + bar_w + BAR_GAP
-        if thin:
-            if c:
-                tip += f" · one full index run costs {usd(c.sub)} on {c.plan} ({usd(c.api)} at API prices)"
-                cost_top = base - c.sub / axis[1] * PLOT_H
-                shapes += _cost_bar(x, cost_top, base, c)
-            x += THIN_BAR + BAR_GAP
-        if timed and t:
-            tip += f" · {speed_text(t)}"
-            t_top = base - t["e2e_s"] / tmax * PLOT_H
-            shapes += f'<path fill="{TIME_COLOR}" d="{_column(x, TIME_BAR, t_top, base)}"/>'
-            shapes += f'<text class="tval" x="{x + TIME_BAR / 2:.1f}" y="{t_top - 4:.1f}" text-anchor="middle">{t["e2e_s"]:.0f}s</text>'
-        out.append(
-            f"<g><title>{_esc(tip)}</title>"
-            f'<rect x="{slot_x:.1f}" y="{plot_top}" width="{slot:.1f}" height="{PLOT_H}" fill="transparent"/>'
-            f"{shapes}"
-            f'<text class="val" x="{cx:.1f}" y="{top - 6:.1f}" text-anchor="middle">{e.score:.1f}</text>'
-            f'<text class="lbl" transform="translate({cx:.1f} {base + 12:.1f}) rotate(-45)" text-anchor="end">'
-            f"{_esc(pair_label(e))}</text></g>"
+            f'<text class="lbl" transform="translate({cx:.1f} {label_y:.1f}) rotate(-45)" text-anchor="end">'
+            f"{_esc(axis_label(e))}</text></g>"
         )
     out.append("</svg>")
     return "\n".join(out)
@@ -637,117 +367,96 @@ def render_pairs_svg(
 # --- the summary page --------------------------------------------------------
 
 
-def _pairs_section(
-    pairs: list[Pair], runs: dict[str, float], axis: tuple[int, int] | None, speeds: dict[str, dict]
-) -> str:
-    def cell(e: Entry) -> str:
-        c = subscription_cost(e, runs)
-        run = f" · {usd(c.api)} → {usd(c.sub)} on {_esc(c.plan)}" if c else ""
-        speed = f"<br><span class=\"muted\">{_esc(speed_text(speeds[e.slug]))}</span>" if e.slug in speeds else ""
-        return f"{_esc(pair_label(e))}: {e.score:.1f}{run}{speed}"
+def _date(d: datetime) -> str:
+    return f"{d:%B} {d.day}"
 
-    rows = "".join(
-        f"<tr><td>{_esc(p.lab)}</td><td>{p.low} vs {p.high}</td><td>{cell(p.best)}</td><td>{cell(p.nxt)}</td>"
-        f'<td class="num">{p.best.score - p.nxt.score:+.1f}</td></tr>'
-        for p in pairs
-    )
-    return (
-        '<section id="step-down">\n<h2>Best model one level down vs the next model</h2>\n'
-        "<p>For each lab, its best model one effort level below its next model, for example Opus 5.5 at high "
-        "against Sonnet 5.5 at xhigh. A lab appears when it has two models with matching effort levels. "
-        "The slate bar is Artificial Analysis's end-to-end response time, labelled in seconds: the time to the "
-        "first answer token (thinking included) plus a 500-token answer at the model's speed, so lower keeps you "
-        "in the flow. The table view also gives the first-token time and speed separately.</p>\n"
-        f"{render_pairs_svg(pairs, runs, axis, speeds)}\n"
-        "<details><summary>Table view</summary>\n"
-        "<table><thead><tr><th>Lab</th><th>Levels</th><th>Best model</th><th>Next model</th><th>Index difference</th></tr></thead>"
-        f"<tbody>{rows}</tbody></table></details>\n</section>"
-    )
+
+def promo_notes(costs: list[Cost | None], now: datetime) -> list[str]:
+    """One line per promotion the costs count, with its last day (Pacific, as labs state it)."""
+    notes = []
+    for c in costs:
+        if c and c.plan.promo_on(now):
+            until = datetime.fromisoformat(c.plan.promo_until.replace("Z", "+00:00"))
+            last = _date(until - timedelta(hours=8, seconds=1))
+            notes.append(f"{c.plan.name.split()[0]} plans have {c.plan.promo_multiple:g}x usage until {last}, counted here.")
+    return list(dict.fromkeys(notes))
+
+
+def _plan_cell(c: Cost) -> str:
+    p = c.plan
+    fee = f" (${p.fee_usd:g}/month)" if p.fee_usd else ""
+    name = _esc(p.name + fee)
+    if p.source.startswith("https://"):
+        name = f'<a href="{_esc(p.source)}">{name}</a>'
+    if c.measured:
+        return name
+    return f'{name}<br><span class="muted">{_esc(p.status.capitalize())}{": " + _esc(p.note) if p.note else ""}</span>'
 
 
 def render_summary(
-    boards: dict[str, list[Entry]],
+    entries: list[Entry],
+    costs: list[Cost | None],
     changed_at: str,
-    runs: dict[str, float] | None = None,
-    axis: tuple[int, int] | None = None,
-    pairs: list[Pair] | None = None,
-    speeds: dict[str, dict] | None = None,
+    now: datetime,
+    plans_date: str = "",
     coding_section: str | None = None,
-    coding_changed_at: str | None = None,
+    runs: dict[str, float] | None = None,
 ) -> str:
-    runs = runs or {}
-    views = " · ".join(f'<a href="{level_href(lv, "", "#info")}">{lv}</a>' for lv in LEVELS)
-    plans = ", ".join(f"{lab}: {plan} {mult:g}x" for lab, (plan, mult) in PLANS.items())
-    shown = {e.release for rows in boards.values() for e in rows} | {e.release for p in (pairs or []) for e in (p.best, p.nxt)}
-    names = {e.release: short_name(e.name) for rows in boards.values() for e in rows}
-    names.update({e.release: short_name(e.name) for p in (pairs or []) for e in (p.best, p.nxt)})
-    per_model = ", ".join(
-        f"{names[r]}: {plan} {mult:g}x" for r, (plan, mult) in MODEL_PLANS.items() if r in shown
-    )
-    assumed_names = " and ".join(
-        f"{names[r]} ({mult:g}x)" for r, (_, mult) in ASSUMED_PLANS.items() if r in shown and r not in MODEL_PLANS
-    )
-    sections = []
-    for grade, rows in boards.items():
-        cells = []
-        for i, e in enumerate(rows, 1):
-            c = subscription_cost(e, runs)
-            full = f"{usd(c.api)} → {usd(c.sub)} on {_esc(c.plan)}" if c else "–"
-            cells.append(
-                f'<tr><td class="num">{i}</td><td>{_esc(display_name(e.name))}</td><td>{_esc(e.lab)}</td>'
-                f'<td>{_esc(e.effort or "not labelled")}</td><td class="num">{e.score:.1f}</td><td>{full}</td></tr>'
-            )
-        sections.append(
-            f'<section id="{grade}">\n<h2>{grade} effort</h2>\n{render_svg(grade, rows, runs, axis)}\n'
-            f"<details><summary>Table view</summary>\n"
-            f"<table><thead><tr><th>#</th><th>Model</th><th>Lab</th><th>Setting</th><th>Index</th>"
-            f"<th>Full index run: API → subscription</th></tr></thead>"
-            f"<tbody>{''.join(cells)}</tbody></table></details>\n</section>"
+    rows = []
+    for i, (e, c) in enumerate(zip(entries, costs), 1):
+        money = (
+            f'<td class="num"><strong>{usd(c.sub)}</strong></td><td class="num">{usd(c.api)}</td>'
+            f'<td class="num">{c.api / c.sub:.1f}x</td><td>{_plan_cell(c)}</td>'
+            if c
+            else f'<td class="num">–</td><td class="num">{usd((runs or {})[e.slug]) if e.slug in (runs or {}) else "–"}</td>'
+            '<td class="num">–</td><td class="muted">No plan figure yet</td>'
         )
+        rows.append(
+            f'<tr><td class="num">{i}</td><td class="name">{_esc(e.label)}</td><td>{_esc(e.lab)}</td>'
+            f'<td>{_esc(e.effort or "not given")}</td><td class="num">{e.score:.1f}</td>{money}</tr>'
+        )
+    promos = "".join(f"<p><strong>{_esc(n)}</strong></p>\n" for n in promo_notes(costs, now))
     return f"""<!doctype html>
 <html lang="en">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Top models by effort level</title>
+<title>{TITLE}</title>
 <style>
   :root {{ color-scheme: light; }}
-  body {{ background: #fff; color: #0b0b0b; font: 16px/1.5 system-ui, sans-serif; max-width: 48rem; margin: 3rem auto; padding: 0 1rem; }}
+  body {{ background: #fff; color: #0b0b0b; font: 16px/1.5 system-ui, sans-serif; max-width: 60rem; margin: 3rem auto; padding: 0 1rem; }}
   a {{ color: #2a78d6; }}
   svg {{ max-width: 100%; height: auto; }}
   section {{ margin: 2.5rem 0; }}
   summary {{ cursor: pointer; margin-top: .5rem; }}
+  .scroll {{ overflow-x: auto; }}
   table {{ border-collapse: collapse; margin-top: .5rem; }}
-  th, td {{ text-align: left; padding: .2rem .9rem .2rem 0; }}
+  th, td {{ text-align: left; vertical-align: top; padding: .25rem .9rem .25rem 0; }}
   .num {{ text-align: right; font-variant-numeric: tabular-nums; }}
+  .name {{ white-space: nowrap; }}
   .muted {{ color: #52514e; }}
+  td .muted {{ font-size: .85em; }}
 </style>
 </head>
 <body>
-<h1>Top models by effort level</h1>
-<p>The highest-scoring models on the Artificial Analysis Intelligence Index at each effort level.
-Each chart shows a model at the best setting it has at or below that level: a model with no variant
-at the level appears at its highest setting below it, so a model that only has High is on the max,
-xhigh and high charts. A model with no labelled effort setting could be anything up to max, so it
-appears only on the max chart, marked with a dagger. Columns use the color Artificial Analysis
-gives each lab. Data last changed {_esc(changed_at)}.</p>
-<p class="muted">The thin bar beside a column is what one full run of the index costs on a
-subscription, read off the dollar axis on the right. That axis is shared by all four charts, so the
-bars show how cost falls as effort drops, and it is a different measure from the score, so it has
-its own scale. It is Artificial Analysis's cost for the run divided by how much more usage the plan
-gives than API list prices. Where there is a measured figure for the model itself it comes from
-<a href="https://mypriors.com/adamholter">Adam Holter's Priors</a>, which builds on
-<a href="https://x.com/SemiAnalysis_/status/2128294233232585031">SemiAnalysis</a>'s and
-<a href="https://github.com/Fei-Craft/real-api-pricing">Real API Pricing</a>'s measured plan
-allowances{f" ({_esc(per_model)})" if per_model else ""}. Otherwise it is the lab's figure as measured by
-<a href="https://x.com/PawelHuryn/status/2107780775558979757">Paweł Huryn</a> ({_esc(plans)}).
-{f"Priors only assumes a figure for {_esc(assumed_names)}, so their bars are dashed outlines, not solid. " if assumed_names else ""}The per-model figures assume a coding agent's
-token mix, mostly cache reads, and all of these are estimates, so treat the bars as rough. The
-table views give the exact figures and the plan each one uses.</p>
-<p class="muted">Charts for: {" · ".join(f'<a href="#{g}">{g}</a>' for g in boards)}{' · <a href="#step-down">best model one level down</a>' if pairs else ""}{' · <a href="#coding-agents">coding agents</a>' if coding_section else ""}.
-Links at: {views} · <a href="bookmark.html">bookmark</a></p>
-{chr(10).join(sections)}
-{_pairs_section(pairs, runs, axis, speeds or {}) if pairs else ""}
+<h1>{TITLE}</h1>
+<p>The highest-scoring models on the Artificial Analysis Intelligence Index, each at the effort its
+API uses when you don't choose one, and what one full run of the index costs on a subscription.
+Data last changed {_esc(changed_at)}.</p>
+{promos}<section id="default">
+{render_svg(entries, costs)}
+<div class="scroll"><table><thead><tr><th>#</th><th>Model</th><th>Lab</th><th>Default effort</th><th class="num">Index</th><th class="num">Run on plan</th><th class="num">Run on API</th><th class="num">Plan gives</th><th>Plan</th></tr></thead>
+<tbody>{"".join(rows)}</tbody></table></div>
+</section>
+<p class="muted">The subscription cost is Artificial Analysis's cost for the run divided by how much more
+usage the plan gives than its fee buys at API prices. The plan figures are
+<a href="https://mypriors.com/subsidies">Adam Holter's Priors</a>'{f" of {_esc(plans_date)}" if plans_date else ""}, built from
+<a href="https://newsletter.semianalysis.com/p/anthropic-subscriptions-offer-5x">SemiAnalysis</a> and
+<a href="https://realapipricing.com">Real API Pricing</a> measurements, on the plan Priors prices the
+model at by default. They assume the whole allowance is used, so what you pay is higher if you use less.
+Dashed bars rest on an estimate or an early figure; the table says why.</p>
+<p class="muted"><a href="./">Open these models on Artificial Analysis</a> ·
+<a href="./#info">what the link swaps</a> · <a href="bookmark.html">bookmark</a>{' · <a href="#coding-agents">coding agents</a>' if coding_section else ""}</p>
 {coding_section or ""}
 </body>
 </html>
@@ -755,73 +464,48 @@ Links at: {views} · <a href="bookmark.html">bookmark</a></p>
 
 
 def write_charts(
-    boards: dict[str, list[Entry]],
+    entries: list[Entry],
     out: Path,
-    now: datetime | None = None,
+    now: datetime,
     runs: dict[str, float] | None = None,
-    pairs: list[Pair] | None = None,
-    speeds: dict[str, dict] | None = None,
+    plans: Plans | None = None,
     coding_agents: list[dict] | None = None,
     coding_changed_at: str | None = None,
     coding_section: str | None = None,
 ) -> bool:
-    """Write summary.html, charts/<grade>.svg, charts/step-down.svg and charts.json under ``out``.
-    False if nothing changed.
+    """Write summary.html, charts/default.svg and charts.json under ``out``. False if nothing changed.
 
-    ``runs`` maps a variant slug to the cost in USD of a full index run at API prices; it feeds the
-    thin subscription-cost bars. ``pairs`` feeds the best-model-one-level-down chart.
-    ``coding_agents`` / ``coding_changed_at`` / ``coding_section`` feed the Coding Agent Index
-    comparison; pass None to leave the summary page without it.
+    ``runs`` maps a variant slug to the cost in USD of a full index run at API prices; with
+    ``plans`` it feeds the subscription costs. The ``coding_*`` arguments feed the Coding Agent
+    Index table; pass None to leave it out.
     """
-    runs = runs or {}
-    pairs = pairs or []
-    speeds = speeds or {}
-    axis = cost_axis({**boards, "pairs": [e for p in pairs for e in (p.best, p.nxt)]}, runs)
-    data = {}
-    for g, rows in boards.items():
-        data[g] = []
-        for e in rows:
-            c = subscription_cost(e, runs)
-            data[g].append(
-                {
-                    "name": e.name,
-                    "lab": e.lab,
-                    "color": e.color,
-                    "effort": e.effort,
-                    "score": e.score,
-                    "full_run_api": c and round(c.api, 2),
-                    "full_run_subscription": c and round(c.sub, 2),
-                }
-            )
-    pair_data = [
-        {"lab": p.lab, "levels": [p.low, p.high], "best": p.best.name, "best_score": p.best.score,
-         "next": p.nxt.name, "next_score": p.nxt.score,
-         "best_speed": speeds.get(p.best.slug), "next_speed": speeds.get(p.nxt.slug)}
-        for p in pairs
+    costs = [subscription_cost(e, runs or {}, plans, now) for e in entries]
+    rows = [
+        {
+            "name": e.name,
+            "lab": e.lab,
+            "color": e.color,
+            "effort": e.effort,
+            "score": e.score,
+            "full_run_api": (runs or {}).get(e.slug),
+            "full_run_subscription": c and round(c.sub, 2),
+            "plan": c and c.plan.name,
+            "plan_multiple": c and round(c.api / c.sub, 1),
+            "plan_status": c and c.plan.status,
+        }
+        for e, c in zip(entries, costs)
     ]
-    state = {"grades": data, "cost_axis": list(axis) if axis else None, "step_down": pair_data}
+    state: dict = {"models": rows}
     if coding_agents is not None:
-        state["coding_agents"] = coding_agents
-        if coding_changed_at is not None:
-            state["coding_changed_at"] = coding_changed_at
+        state |= {"coding_agents": coding_agents, "coding_changed_at": coding_changed_at}
     old = read_json(out / "charts.json")
     if old and {k: old.get(k) for k in state} == state and old.get("changed_at"):
         changed_at = old["changed_at"]
-        if coding_agents is not None and "coding_changed_at" not in state:
-            coding_changed_at = old.get("coding_changed_at")
     else:
-        changed_at = (now or datetime.now(timezone.utc)).strftime("%Y-%m-%d %H:%M UTC")
-        if coding_agents is not None and coding_changed_at is None:
-            coding_changed_at = changed_at
-            state["coding_changed_at"] = coding_changed_at
+        changed_at = f"{now:%Y-%m-%d %H:%M} UTC"
     files = {
         "charts.json": json.dumps({"changed_at": changed_at, **state}, indent=2) + "\n",
-        "summary.html": render_summary(
-            boards, changed_at, runs, axis, pairs, speeds, coding_section, coding_changed_at
-        ),
+        "summary.html": render_summary(entries, costs, changed_at, now, plans.date if plans else "", coding_section, runs),
+        "charts/default.svg": '<?xml version="1.0" encoding="UTF-8"?>\n' + render_svg(entries, costs) + "\n",
     }
-    for grade, rows in boards.items():
-        files[f"charts/{grade}.svg"] = svg_file(grade, rows, runs, axis)
-    if pairs:
-        files["charts/step-down.svg"] = '<?xml version="1.0" encoding="UTF-8"?>\n' + render_pairs_svg(pairs, runs, axis, speeds) + "\n"
     return any([write_text(out / rel, text) for rel, text in files.items()])
