@@ -1,7 +1,7 @@
 {
   "releases": {
     "claude-fable-5-2": {
-      "fetched": "2026-12-24",
+      "fetched": "2026-12-25",
       "default_effort": "high",
       "variants": [
         {
@@ -37,7 +37,7 @@
       ]
     },
     "claude-haiku-5-5": {
-      "fetched": "2026-12-24",
+      "fetched": "2026-12-25",
       "default_effort": "medium",
       "variants": [
         {
@@ -73,7 +73,7 @@
       ]
     },
     "claude-opus-5-6": {
-      "fetched": "2026-12-24",
+      "fetched": "2026-12-25",
       "default_effort": "medium",
       "variants": [
         {
@@ -109,7 +109,7 @@
       ]
     },
     "claude-sonnet-5-6": {
-      "fetched": "2026-12-24",
+      "fetched": "2026-12-25",
       "default_effort": "medium",
       "variants": [
         {
@@ -145,7 +145,7 @@
       ]
     },
     "deepseek-v4-1-flash": {
-      "fetched": "2026-12-24",
+      "fetched": "2026-12-25",
       "default_effort": "high",
       "variants": [
         {
@@ -163,7 +163,7 @@
       ]
     },
     "gemini-4-carbon": {
-      "fetched": "2026-12-24",
+      "fetched": "2026-12-25",
       "default_effort": "medium",
       "variants": [
         {
@@ -187,7 +187,7 @@
       ]
     },
     "gemini-4-hydrogen": {
-      "fetched": "2026-12-24",
+      "fetched": "2026-12-25",
       "default_effort": "high",
       "variants": [
         {
@@ -217,7 +217,7 @@
       ]
     },
     "gemini-4-neon": {
-      "fetched": "2026-12-24",
+      "fetched": "2026-12-25",
       "default_effort": "high",
       "variants": [
         {
@@ -247,7 +247,7 @@
       ]
     },
     "gemini-helium": {
-      "fetched": "2026-12-24",
+      "fetched": "2026-12-25",
       "default_effort": "high",
       "variants": [
         {
@@ -283,7 +283,7 @@
       ]
     },
     "gpt-6-1-terra": {
-      "fetched": "2026-12-24",
+      "fetched": "2026-12-25",
       "default_effort": "medium",
       "variants": [
         {
@@ -325,7 +325,7 @@
       ]
     },
     "gpt-6-2-sol": {
-      "fetched": "2026-12-24",
+      "fetched": "2026-12-25",
       "default_effort": "medium",
       "variants": [
         {
@@ -361,7 +361,7 @@
       ]
     },
     "gpt-6-3-astra": {
-      "fetched": "2026-12-24",
+      "fetched": "2026-12-25",
       "default_effort": "medium",
       "variants": [
         {
@@ -403,7 +403,7 @@
       ]
     },
     "gpt-6-luna": {
-      "fetched": "2026-12-24",
+      "fetched": "2026-12-25",
       "default_effort": "medium",
       "variants": [
         {
@@ -445,7 +445,7 @@
       ]
     },
     "grok-4-7": {
-      "fetched": "2026-12-24",
+      "fetched": "2026-12-25",
       "default_effort": "high",
       "variants": [
         {
@@ -469,7 +469,7 @@
       ]
     },
     "inkling-2-small": {
-      "fetched": "2026-12-24",
+      "fetched": "2026-12-25",
       "default_effort": "high",
       "variants": [
         {
@@ -481,7 +481,7 @@
       ]
     },
     "kimi-k3-2-flash": {
-      "fetched": "2026-12-24",
+      "fetched": "2026-12-25",
       "default_effort": "max",
       "variants": [
         {
@@ -493,7 +493,7 @@
       ]
     },
     "minimax-m4": {
-      "fetched": "2026-12-24",
+      "fetched": "2026-12-25",
       "default_effort": "max",
       "variants": [
         {
@@ -529,7 +529,7 @@
       ]
     },
     "mistral-5-0-flash": {
-      "fetched": "2026-12-24",
+      "fetched": "2026-12-25",
       "default_effort": "high",
       "variants": [
         {
@@ -541,7 +541,7 @@
       ]
     },
     "muse-wonder": {
-      "fetched": "2026-12-24",
+      "fetched": "2026-12-25",
       "default_effort": "high",
       "variants": [
         {
@@ -559,7 +559,7 @@
       ]
     },
     "muse-wonder-full": {
-      "fetched": "2026-12-24",
+      "fetched": "2026-12-25",
       "default_effort": "max",
       "variants": [
         {
@@ -571,7 +571,7 @@
       ]
     },
     "qwen4-35b-a3b": {
-      "fetched": "2026-12-24",
+      "fetched": "2026-12-25",
       "default_effort": "high",
       "variants": [
         {
