@@ -1,5 +1,5 @@
 {
-  "changed_at": "2026-12-25 01:23 UTC",
+  "changed_at": "2026-12-26 01:15 UTC",
   "models": [
     {
       "name": "Claude Opus 5.6 (Medium, Default Fallback)",
@@ -31,8 +31,8 @@
       "color": "#34a853",
       "effort": "high",
       "score": 56.8,
-      "full_run_api": 3604.17,
-      "full_run_subscription": 69.05,
+      "full_run_api": 3592.51,
+      "full_run_subscription": 68.82,
       "plan": "Google AI Ultra 20x",
       "plan_multiple": 52.2,
       "plan_status": "measured"
@@ -55,8 +55,8 @@
       "color": "#34a853",
       "effort": "medium",
       "score": 53.5,
-      "full_run_api": 5582.57,
-      "full_run_subscription": 320.84,
+      "full_run_api": 5544.53,
+      "full_run_subscription": 318.65,
       "plan": "Google AI Ultra 20x",
       "plan_multiple": 17.4,
       "plan_status": "measured"
@@ -103,8 +103,8 @@
       "color": "#34a853",
       "effort": "high",
       "score": 47.3,
-      "full_run_api": 1749.38,
-      "full_run_subscription": 33.51,
+      "full_run_api": 1760.68,
+      "full_run_subscription": 33.73,
       "plan": "Google AI Ultra 20x",
       "plan_multiple": 52.2,
       "plan_status": "measured"

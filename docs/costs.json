@@ -2,10 +2,7 @@
   "runs": {
     "claude-fable-5-2-high": {
       "usd": 7218.6,
-      "ttfat_s": null,
-      "tps": null,
-      "e2e_s": null,
-      "fetched": "2026-12-19"
+      "fetched": "2026-12-26"
     },
     "claude-opus-5-6-medium": {
       "usd": 1138.74,
@@ -22,25 +19,16 @@
       "fetched": "2026-12-21"
     },
     "gemini-4-carbon-medium": {
-      "usd": 5582.57,
-      "ttfat_s": null,
-      "tps": null,
-      "e2e_s": null,
-      "fetched": "2026-12-19"
+      "usd": 5544.53,
+      "fetched": "2026-12-26"
     },
     "gemini-4-hydrogen-high": {
-      "usd": 1749.38,
-      "ttfat_s": null,
-      "tps": null,
-      "e2e_s": null,
-      "fetched": "2026-12-19"
+      "usd": 1760.68,
+      "fetched": "2026-12-26"
     },
     "gemini-4-neon-high": {
-      "usd": 3604.17,
-      "ttfat_s": null,
-      "tps": null,
-      "e2e_s": null,
-      "fetched": "2026-12-19"
+      "usd": 3592.51,
+      "fetched": "2026-12-26"
     },
     "gemini-helium-high": {
       "usd": 1699.11,
@@ -51,10 +39,7 @@
     },
     "gpt-6-2-sol-medium": {
       "usd": 324.08,
-      "ttfat_s": null,
-      "tps": null,
-      "e2e_s": null,
-      "fetched": "2026-12-19"
+      "fetched": "2026-12-26"
     },
     "gpt-6-3-astra-medium": {
       "usd": 832.75,
