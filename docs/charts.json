@@ -1,5 +1,5 @@
 {
-  "changed_at": "2026-12-26 01:15 UTC",
+  "changed_at": "2026-12-26 17:42 UTC",
   "models": [
     {
       "name": "Claude Opus 5.6 (Medium, Default Fallback)",
@@ -8,10 +8,10 @@
       "effort": "medium",
       "score": 58.9,
       "full_run_api": 1138.74,
-      "full_run_subscription": 9.94,
+      "full_run_subscription": 9.75,
       "plan": "Claude Max 5x",
-      "plan_multiple": 114.6,
-      "plan_status": "estimated"
+      "plan_multiple": 116.8,
+      "plan_status": "measured"
     },
     {
       "name": "Claude Fable 5.2 (High, Default Fallback)",
